@@ -1,0 +1,20 @@
+{
+  "name": "আমার ফসল বর্ষ (FLC)",
+  "short_name": "ফসল বর্ষ",
+  "description": "ফসল বর্ষ (Faez Lunisolar Calendar), দৈনিক রুটিন, করণীয়, নোট ও রিমাইন্ডার অ্যাপ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1f7a4d",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
