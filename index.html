@@ -1,257 +1,737 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>আমার ফসল বর্ষ</title>
-<meta name="theme-color" content="#1f7a4d">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="আমার ফসল বর্ষ">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="manifest" href="manifest.json">
-<style>
-:root{--bg:#f6f4ef;--card:#fff;--tx:#1d2a24;--mu:#6b756f;--ac:#1f7a4d;--ac2:#e8f3ec;--bd:#dcd8cc;--wa:#b4531a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--card:#1b2227;--tx:#e8ede9;--mu:#98a39c;--ac:#2f9e6a;--ac2:#1d3328;--bd:#2d3a40;--wa:#c0662a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12171a;--card:#1b2227;--tx:#e8ede9;--mu:#98a39c;--ac:#2f9e6a;--ac2:#1d3328;--bd:#2d3a40;--wa:#c0662a;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;padding-bottom:76px}
-main{max-width:640px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:0 0 10px}
-h1{font-size:1.9rem;margin:.1em 0}h2{font-size:1.05rem;margin:0 0 8px}
-.mu{color:var(--mu);font-size:.85rem}
-input,select,textarea,button{font:inherit;color:inherit}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:4px 0}
-button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
-button.g{background:var(--ac2);color:var(--ac)}
-.row{display:flex;gap:8px;align-items:center}.row>*{margin:0}
-.it{display:flex;gap:8px;padding:7px 4px;border-bottom:1px solid var(--bd);align-items:flex-start}
-.it input{width:auto;margin:5px 0 0}
-.cur{background:var(--ac2);border-radius:8px}
-.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac)}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.c{border:1px solid var(--bd);border-radius:8px;padding:4px 0;min-height:48px}.c small{display:block;color:var(--mu);font-size:.7rem}
-.c.t{background:var(--ac);color:#fff}.c.t small{color:#fff}
-.days{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.chip{padding:4px 8px;font-size:.8rem;background:var(--bg);color:var(--mu);border:1px solid var(--bd)}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:6px 0;font-size:.62rem;line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
-nav button span{display:block;font-size:1.2rem}nav button.on{color:var(--ac)}nav button.dr{z-index:5;background:var(--ac2);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-#al{background:var(--wa);color:#fff;padding:10px;border-radius:12px;margin-bottom:10px}
-#al button{background:rgba(255,255,255,.25);margin-top:6px}
-textarea{min-height:90px}
-#flcf{width:100%;height:calc(100vh - 140px);min-height:560px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
-.tp{display:flex;gap:4px}.tp select{width:auto;margin:4px 0}
-</style></head><body>
-<main><div id="al" hidden></div><div id="main"></div><iframe id="flcf" title="FLC ক্যালেন্ডার" hidden></iframe></main>
-<nav id="nav"></nav>
-<script>
-//ENGINE
-const R=Math.PI/180,sn=x=>Math.sin(x*R);let REF='bd';
-function nm(k){const T=k/1236.85,E=1-.002516*T-.0000074*T*T,
-M=2.5534+29.1053567*k-.0000014*T*T,P=201.5643+385.81693528*k+.0107582*T*T,
-F=160.7108+390.67050284*k-.0016118*T*T,O=124.7746-1.56375588*k+.0020672*T*T;
-let j=2451550.09766+29.530588861*k+.00015437*T*T-.00000015*T**3+.00000000073*T**4;
-j+=-.4072*sn(P)+.17241*E*sn(M)+.01608*sn(2*P)+.01039*sn(2*F)+.00739*E*sn(P-M)-.00514*E*sn(P+M)+.00208*E*E*sn(2*M)-.00111*sn(P-2*F)-.00057*sn(P+2*F)+.00056*E*sn(2*P+M)-.00042*sn(3*P)+.00042*E*sn(M+2*F)+.00038*E*sn(M-2*F)-.00024*E*sn(2*P-M)-.00017*sn(O);
-const t=(j-2451545)/365.25,dt=62.92+.32217*t+.005589*t*t;
-return(j-2440587.5)*864e5-dt*1e3}
-const off=ms=>REF=='bd'?360:-new Date(ms).getTimezoneOffset();
-const loc=ms=>ms+off(ms)*6e4,dayNo=ms=>Math.floor(loc(ms)/864e5);
-const C={};const LS=j=>C[j]??=dayNo(nm(173+j));
-const shah=n=>(((18670*n+4096)%50697)+50697)%50697<18670;
-function yStart(n){let j=0;for(let i=0;i<n;i++)j+=shah(i)?13:12;return j}
-function mInfo(n,m){const ys=yStart(n),sh=shah(n),fi=sh&&m==1?ys:ys+(sh?m:m-1),nx=sh&&m==1?ys+2:fi+1;return{D0:LS(fi),len:LS(nx)-LS(fi),sh}}
-function flc(ms){const L=loc(ms),dn=Math.floor(L/864e5),mn=Math.floor(L/6e4)%1440,D=mn>=1170?dn:dn-1;
-if(D<LS(0))return null;let j=0;while(LS(j+1)<=D)j++;
-let n=0,ys=0;for(;;){const l=shah(n)?13:12;if(ys+l>j)break;ys+=l;n++}
-const sh=shah(n),r=j-ys,m=sh?Math.max(1,r):r+1,two=sh&&r<=1,fi=two?ys:j,nx=two?ys+2:j+1;
-return{D,n,m,sh,d:D-LS(fi)+1,len:LS(nx)-LS(fi),w:new Date(D*864e5).getUTCDay()}}
-///ENGINE
-const $=s=>document.querySelector(s);
-const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MN=['রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','সাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ','মহরম','সফর'];
-const WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'],WS=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
-const uid=()=>Math.random().toString(36).slice(2,9);
-const FLCHTML=/*F*/"<!DOCTYPE html>\n<html lang=\"bn\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>\u09ab\u09b8\u09b2 \u09ac\u09b0\u09cd\u09b7 (FLC)<\/title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap\" rel=\"stylesheet\">\n<style>\n:root{--bg:#eef2e6;--card:#f9fbf4;--ink:#1c2a21;--mute:#5b6b5f;--acc:#3b6a3a;--moon:#b88a1e;--line:#d3dcc6;color-scheme:light;\nbox-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\n@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--bg:#0f1914;--card:#16241d;--ink:#e6eedc;--mute:#9aae9f;--acc:#9fcb7c;--moon:#e3b94d;--line:#2a3d32;color-scheme:dark}}\n:root[data-theme=\"dark\"]{--bg:#0f1914;--card:#16241d;--ink:#e6eedc;--mute:#9aae9f;--acc:#9fcb7c;--moon:#e3b94d;--line:#2a3d32;color-scheme:dark}\n*{box-sizing:border-box}\nhtml{scroll-padding-top:env(safe-area-inset-top,0px)}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 \"Noto Sans Bengali\",system-ui,sans-serif}\nmain{max-width:560px;margin:0 auto;padding:20px 16px 40px}\nh1,h2{font-family:inherit;margin:0}\nh1{font-size:1.15rem;color:var(--mute);font-weight:700}\nh2{font-size:1.05rem;margin:28px 0 10px}\n.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;margin-top:12px;text-align:center}\n.ring{width:210px;height:210px;margin:0 auto;position:relative}\n.ring svg{width:100%;height:100%;transform:rotate(-90deg)}\n.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}\n.day{font:600 4rem/1.2 \"Noto Sans Bengali\",system-ui,sans-serif;color:var(--acc)}\n.mon{font:600 1.35rem/1.4 \"Noto Sans Bengali\",system-ui,sans-serif}\n.yr{color:var(--mute)}\n.sub{margin:14px 0 0;color:var(--mute);font-size:.95rem}\n.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}\ninput,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}\nbutton{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600;cursor:pointer}\n:focus-visible{outline:2px solid var(--moon);outline-offset:2px}\n.res{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:3em}\n.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}\n.tbl td,.tbl th{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}\n.tbl th{color:var(--mute);font-weight:600;font-size:.9rem}\n.tbl tr.cur td{background:color-mix(in srgb,var(--moon) 18%,transparent);font-weight:600}\n.tbl td:last-child,.tbl th:last-child{text-align:right}\n.wrap{overflow-x:auto}\n.yr-row{margin:28px 0 10px}.yr-row h2{margin:0}#yn{width:5.5em}.yl{color:var(--moon);font-weight:600;font-size:.9rem}\n.note{color:var(--mute);font-size:.85rem;margin-top:22px}\n.lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}\n.lang button{background:var(--card);color:var(--ink);border-color:var(--line);padding:4px 12px}\n.lang button[aria-pressed=\"true\"]{background:var(--acc);color:var(--bg);border-color:var(--acc)}\nhtml[lang=\"en\"] body,html[lang=\"en\"] .day,html[lang=\"en\"] .mon{font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,\"Noto Sans Bengali\",sans-serif}\n.tbl tbody tr{cursor:pointer}.tbl tr.sel td{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--acc) 14%,transparent)}\n.pv img{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}.pv p{margin:0 0 8px;color:var(--mute);font-size:.85rem}\n[hidden]{display:none!important}\n.acc{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--acc);color:var(--bg);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}\n.acc .car{transition:transform .2s;color:inherit}.acc[aria-expanded=\"true\"] .car{transform:rotate(180deg)}\n#cu input{width:48%}.dt{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px}.dt input{border:0;background:transparent;padding:8px 2px;text-align:center;border-radius:0}.dt span{color:var(--mute);font-weight:600}#cdd,#cdm,#edd,#edm,#cth,#ctm{width:1.9em}#cdy,#edy{width:3.5em}\n.dt select{border:0;background:transparent;padding:8px 0 8px 4px;font:inherit;color:inherit;appearance:none;-webkit-appearance:none;cursor:pointer}\n.dt input:focus,.dt input:focus-visible,.dt select:focus,.dt select:focus-visible{outline:none;box-shadow:none}\n.conv{flex-wrap:nowrap;gap:6px;font-size:.92rem}.conv>*{flex:0 0 auto;min-width:0}.conv .dt{padding:0 6px}.conv input[type=\"time\"]{width:7.4em;padding:8px 6px}.conv button{padding:8px 11px}\n@media (max-width:380px){.conv input[type=\"time\"]::-webkit-calendar-picker-indicator{display:none}}\n@media (max-width:340px){.conv{font-size:.8rem;gap:4px}}.evh{margin:0 0 8px;font-weight:600}.evn{color:var(--mute);font-size:.8rem;margin:8px 0 0}.tg{color:var(--mute);font-size:.8rem;margin-left:6px}.tbl.ev td:last-child{white-space:nowrap}\n.hint{color:var(--mute);font-size:.85rem;margin:8px 0 0}\n.mp{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}\n.mp h3{margin:0;font-size:1.05rem}.mp .ms{color:var(--mute);font-size:.82rem;margin:2px 0 8px}\n.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}\n.cal .wh{color:var(--mute);font-size:.75rem;font-weight:600}\n.cal .c{border:1px solid var(--line);border-radius:8px;padding:4px 0;min-height:46px}\n.cal .c b{display:block;font-size:1rem;color:var(--acc);line-height:1.3}\n.cal .c small{display:block;color:var(--mute);font-size:.65rem;line-height:1.2}\n.cal .c.t{background:color-mix(in srgb,var(--moon) 25%,transparent);border-color:var(--moon)}\n.cal .e{border:0}\n<\/style>\n<\/head>\n<body>\n<main>\n<div class=\"lang\" role=\"group\" aria-label=\"Language\"><button type=\"button\" id=\"lb\" aria-pressed=\"true\">\u09ac\u09be\u0982\u09b2\u09be<\/button><button type=\"button\" id=\"le\" aria-pressed=\"false\">English<\/button><\/div>\n<h1 data-t=\"h1\"><\/h1>\n<section class=\"hero\" aria-live=\"polite\">\n <div class=\"ring\">\n  <svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"5\"/><circle id=\"arc\" cx=\"50\" cy=\"50\" r=\"44\" fill=\"none\" stroke=\"var(--moon)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 276.5\"/><\/svg>\n  <div class=\"in\"><div class=\"day\" id=\"d\">\u2013<\/div><div class=\"mon\" id=\"m\"><\/div><div class=\"yr\" id=\"y\"><\/div><\/div>\n <\/div>\n <p class=\"sub\" id=\"g\"><\/p><p class=\"sub\" id=\"ns\"><\/p><p class=\"sub\" id=\"nx\"><\/p>\n<\/section>\n\n<h2 data-t=\"conv\"><\/h2>\n<div class=\"row conv\">\n <div class=\"dt\" role=\"group\" data-a=\"acd\"><input type=\"text\" id=\"cdd\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"pdd\" data-a=\"add\"><span aria-hidden=\"true\">/<\/span><input type=\"text\" id=\"cdm\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"pmm\" data-a=\"amm\"><span aria-hidden=\"true\">/<\/span><input type=\"text\" id=\"cdy\" inputmode=\"numeric\" maxlength=\"6\" data-p=\"pyy\" data-a=\"ayy\"><\/div>\n <div class=\"dt tp\" role=\"group\" data-a=\"act\"><input type=\"text\" id=\"cth\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"pth\" data-a=\"ath\"><span aria-hidden=\"true\">:<\/span><input type=\"text\" id=\"ctm\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"ptm\" data-a=\"atm\"><select id=\"ctp\" data-a=\"atp\"><option value=\"0\" data-t=\"am\"><\/option><option value=\"1\" data-t=\"pm\"><\/option><\/select><\/div>\n <button id=\"go\" data-t=\"go\"><\/button>\n<\/div>\n<div class=\"res\" id=\"cr\" data-t=\"hint\"><\/div>\n\n<h2><button type=\"button\" id=\"evb\" class=\"acc\" aria-expanded=\"false\" aria-controls=\"evc\"><span data-t=\"ev\"><\/span><span class=\"car\" aria-hidden=\"true\">\u25be<\/span><\/button><\/h2>\n<div id=\"evc\" hidden>\n<div class=\"row\"><div class=\"dt\" role=\"group\" data-a=\"aed\"><input type=\"text\" id=\"edd\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"pdd\" data-a=\"add\"><span aria-hidden=\"true\">/<\/span><input type=\"text\" id=\"edm\" inputmode=\"numeric\" maxlength=\"2\" data-p=\"pmm\" data-a=\"amm\"><span aria-hidden=\"true\">/<\/span><input type=\"text\" id=\"edy\" inputmode=\"numeric\" maxlength=\"6\" data-p=\"pyy\" data-a=\"ayy\"><\/div><select id=\"el\" data-a=\"ael\"><option value=\"dhaka\" data-t=\"ldh\"><\/option><option value=\"gps\" data-t=\"lgps\"><\/option><option value=\"cus\" data-t=\"lcus\"><\/option><\/select><\/div>\n<div class=\"row\" id=\"cu\" hidden style=\"margin-top:8px\"><input type=\"number\" id=\"la\" step=\"any\" min=\"-90\" max=\"90\" data-p=\"pla\"><input type=\"number\" id=\"lo\" step=\"any\" min=\"-180\" max=\"180\" data-p=\"plo\"><\/div>\n<div class=\"res\" id=\"er\"><\/div>\n<\/div>\n\n<div class=\"row yr-row\"><h2 data-t=\"yr\"><\/h2><input type=\"text\" id=\"yn\" inputmode=\"numeric\" maxlength=\"14\" data-a=\"ayn\"><button id=\"yb\" data-t=\"go\"><\/button><button id=\"jb\" type=\"button\">jpg \u2193<\/button><button id=\"tdy\" type=\"button\" data-t=\"tod\"><\/button><span class=\"yl\" id=\"yl\"><\/span><\/div>\n<div class=\"mp pv\" id=\"pv\" hidden><\/div>\n<div class=\"wrap\"><table class=\"tbl\"><thead><tr><th data-t=\"tm\"><\/th><th data-t=\"ts\"><\/th><th data-t=\"td\"><\/th><\/tr><\/thead><tbody id=\"tb\"><\/tbody><\/table><\/div>\n<p class=\"hint\" data-t=\"clk\"><\/p>\n<div class=\"mp\" id=\"mp\" hidden><\/div>\n\n<h2 data-t=\"rules\"><\/h2>\n<div class=\"row\"><label for=\"rt\" data-t=\"rtl\"><\/label><select id=\"rt\"><option value=\"bd\" data-t=\"obd\"><\/option><option value=\"loc\" data-t=\"oloc\"><\/option><\/select><\/div>\n<p class=\"note\" data-t=\"note\"><\/p>\n<\/main>\n<script>\nconst D2R=Math.PI/180,DAY=864e5,K0=173,N=25000,MINY=-2100;\nlet LOCAL=false;const off=ms=>LOCAL?-new Date(ms).getTimezoneOffset()*6e4:6*36e5;\nconst LEAP=[0,3,6,8,11,14,17];\nconst MNS={bn:['\u09b0\u09ac\u09bf\u0989\u09b2 \u0986\u0989\u09af\u09bc\u09be\u09b2','\u09b0\u09ac\u09bf\u0989\u09b8 \u09b8\u09be\u09a8\u09bf','\u099c\u09ae\u09be\u09a6\u09bf\u0989\u09b2 \u0986\u0989\u09af\u09bc\u09be\u09b2','\u099c\u09ae\u09be\u09a6\u09bf\u0989\u09b8 \u09b8\u09be\u09a8\u09bf','\u09b0\u099c\u09ac','\u09b8\u09be\u09ac\u09be\u09a8','\u09b0\u09ae\u099c\u09be\u09a8','\u09b6\u09be\u0993\u09af\u09bc\u09be\u09b2','\u099c\u09bf\u09b2\u0995\u09a6','\u099c\u09bf\u09b2\u09b9\u099c','\u09ae\u09b9\u09b0\u09ae','\u09b8\u09ab\u09b0'],\nen:['Rabi\u2019 al-Awwal','Rabi\u2019 al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Sha\u2019ban','Ramadan','Shawwal','Dhu al-Qa\u2019dah','Dhu al-Hijjah','Muharram','Safar']};\nconst GMS={bn:['\u099c\u09be\u09a8\u09c1\u09af\u09bc\u09be\u09b0\u09bf','\u09ab\u09c7\u09ac\u09cd\u09b0\u09c1\u09af\u09bc\u09be\u09b0\u09bf','\u09ae\u09be\u09b0\u09cd\u099a','\u098f\u09aa\u09cd\u09b0\u09bf\u09b2','\u09ae\u09c7','\u099c\u09c1\u09a8','\u099c\u09c1\u09b2\u09be\u0987','\u0986\u0997\u09b8\u09cd\u099f','\u09b8\u09c7\u09aa\u09cd\u099f\u09c7\u09ae\u09cd\u09ac\u09b0','\u0985\u0995\u09cd\u099f\u09cb\u09ac\u09b0','\u09a8\u09ad\u09c7\u09ae\u09cd\u09ac\u09b0','\u09a1\u09bf\u09b8\u09c7\u09ae\u09cd\u09ac\u09b0'],\nen:['January','February','March','April','May','June','July','August','September','October','November','December']};\nconst WDS={bn:['\u09b0\u09ac\u09bf\u09ac\u09be\u09b0','\u09b8\u09cb\u09ae\u09ac\u09be\u09b0','\u09ae\u0999\u09cd\u0997\u09b2\u09ac\u09be\u09b0','\u09ac\u09c1\u09a7\u09ac\u09be\u09b0','\u09ac\u09c3\u09b9\u09b8\u09cd\u09aa\u09a4\u09bf\u09ac\u09be\u09b0','\u09b6\u09c1\u0995\u09cd\u09b0\u09ac\u09be\u09b0','\u09b6\u09a8\u09bf\u09ac\u09be\u09b0'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};\nconst WSH={bn:['\u09b0\u09ac\u09bf','\u09b8\u09cb\u09ae','\u09ae\u0999\u09cd\u0997\u09b2','\u09ac\u09c1\u09a7','\u09ac\u09c3\u09b9','\u09b6\u09c1\u0995\u09cd\u09b0','\u09b6\u09a8\u09bf'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},GSH={bn:['\u099c\u09be\u09a8\u09c1','\u09ab\u09c7\u09ac\u09cd\u09b0\u09c1','\u09ae\u09be\u09b0\u09cd\u099a','\u098f\u09aa\u09cd\u09b0\u09bf','\u09ae\u09c7','\u099c\u09c1\u09a8','\u099c\u09c1\u09b2\u09be','\u0986\u0997','\u09b8\u09c7\u09aa\u09cd\u099f\u09c7','\u0985\u0995\u09cd\u099f\u09cb','\u09a8\u09ad\u09c7','\u09a1\u09bf\u09b8\u09c7'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};\nlet LANG='bn',MN=MNS.bn,GM=GMS.bn,WD=WDS.bn;\nconst bn=s=>LANG==='bn'?String(s).replace(/\\d/g,d=>'\u09e6\u09e7\u09e8\u09e9\u09ea\u09eb\u09ec\u09ed\u09ee\u09ef'[d]):String(s);\nconst TX={bn:{ttl:'\u09ab\u09b8\u09b2 \u09ac\u09b0\u09cd\u09b7 (FLC)',h1:'\u09ab\u09b8\u09b2 \u09ac\u09b0\u09cd\u09b7 \u00b7 Faez Lunisolar Calendar',conv:'\u09a4\u09be\u09b0\u09bf\u0996 \u09b0\u09c2\u09aa\u09be\u09a8\u09cd\u09a4\u09b0',go:'\u09a6\u09c7\u0996\u09c1\u09a8',hint:'\u09a4\u09be\u09b0\u09bf\u0996 \u0993 \u09b8\u09ae\u09af\u09bc \u09ac\u09c7\u099b\u09c7 \u201c\u09a6\u09c7\u0996\u09c1\u09a8\u201d \u099a\u09be\u09aa\u09c1\u09a8\u0964 \u09b8\u09ae\u09af\u09bc \u09a8\u09bf\u09b0\u09cd\u09ac\u09be\u099a\u09bf\u09a4 \u09b0\u09c7\u09ab\u09be\u09b0\u09c7\u09a8\u09cd\u09b8 \u09b8\u09ae\u09af\u09bc \u0985\u09a8\u09c1\u09af\u09be\u09af\u09bc\u09c0 \u09a7\u09b0\u09be \u09b9\u09af\u09bc\u0964',yr:'\u09b8\u09be\u09b2',tm:'\u09ae\u09be\u09b8',ts:'\u09b6\u09c1\u09b0\u09c1 (\u09b0\u09be\u09a4)',td:'\u09a6\u09bf\u09a8',rules:'\u09a8\u09bf\u09af\u09bc\u09ae',rtl:'\u09b0\u09c7\u09ab\u09be\u09b0\u09c7\u09a8\u09cd\u09b8 \u09b8\u09ae\u09af\u09bc',obd:'\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6 (UTC+\u09ec)',oloc:'\u0986\u09aa\u09a8\u09be\u09b0 \u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09af\u09bc \u09b8\u09ae\u09af\u09bc',acd:'\u0997\u09cd\u09b0\u09c7\u0997\u09b0\u09bf\u09af\u09bc\u09be\u09a8 \u09a4\u09be\u09b0\u09bf\u0996',act:'\u09b8\u09ae\u09af\u09bc',ayn:'\u09b8\u09be\u09b2 \u09a8\u09ae\u09cd\u09ac\u09b0',\ntod:'\u0986\u099c',am:'\u098f \u098f\u09ae',pm:'\u09aa\u09bf \u098f\u09ae',pth:'\u0998',ptm:'\u09ae\u09bf',ath:'\u0998\u09a3\u09cd\u099f\u09be',atm:'\u09ae\u09bf\u09a8\u09bf\u099f',atp:'\u098f \u098f\u09ae/\u09aa\u09bf \u098f\u09ae',badt:'\u09b8\u09ae\u09af\u09bc \u09b8\u09a0\u09bf\u0995 \u0986\u0995\u09be\u09b0\u09c7 \u09a6\u09bf\u09a8 (\u0998\u09a3\u09cd\u099f\u09be \u09e7\u2013\u09e7\u09e8, \u09ae\u09bf\u09a8\u09bf\u099f \u09e6\u2013\u09eb\u09ef)\u0964',pdd:'\u09a6\u09bf\u09a8',pmm:'\u09ae\u09be\u09b8',pyy:'\u09ac\u099b\u09b0',add:'\u09a6\u09bf\u09a8',amm:'\u09ae\u09be\u09b8',ayy:'\u09ac\u099b\u09b0',badd:'\u09a4\u09be\u09b0\u09bf\u0996 \u09a6\u09bf\u09a8/\u09ae\u09be\u09b8/\u09ac\u099b\u09b0 \u0986\u0995\u09be\u09b0\u09c7, \u09b6\u09c1\u09a7\u09c1 \u201c/\u201d \u09a6\u09bf\u09af\u09bc\u09c7 \u09b2\u09bf\u0996\u09c1\u09a8 (\u09af\u09c7\u09ae\u09a8 \u09e7\u09e9/\u09e7\u09e7/\u09e8\u09e6\u09e8\u09ec)\u0964',ev:'\u09b8\u09be\u09ae\u09be\u09b0\u09bf \u0985\u09ab \u0987\u09ad\u09c7\u09a8\u09cd\u099f',aed:'\u09a4\u09be\u09b0\u09bf\u0996',ael:'\u09b8\u09cd\u09a5\u09be\u09a8',ldh:'\u09a2\u09be\u0995\u09be, \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6',lgps:'\u0986\u09ae\u09be\u09b0 \u0985\u09ac\u09b8\u09cd\u09a5\u09be\u09a8 (GPS)',lcus:'\u0985\u09a8\u09cd\u09af \u09b8\u09cd\u09a5\u09be\u09a8 (\u0985\u0995\u09cd\u09b7\u09be\u0982\u09b6/\u09a6\u09cd\u09b0\u09be\u0998\u09bf\u09ae\u09be\u0982\u09b6)',pla:'\u0985\u0995\u09cd\u09b7\u09be\u0982\u09b6 (\u09af\u09c7\u09ae\u09a8 \u09e8\u09e9.\u09ee\u09e7)',plo:'\u09a6\u09cd\u09b0\u09be\u0998\u09bf\u09ae\u09be\u0982\u09b6 (\u09af\u09c7\u09ae\u09a8 \u09ef\u09e6.\u09ea\u09e7)',e0:'\u09b0\u09be\u09a4 \u09b6\u09c1\u09b0\u09c1',e1:'\u098f\u09cd\u09af\u09be\u09b8\u09cd\u099f\u09cd\u09b0\u09cb\u09a8\u09ae\u09bf\u0995\u09cd\u09af\u09be\u09b2 \u099f\u09cd\u09af\u09b2\u09be\u0987\u099f',e2:'\u09a8\u099f\u09bf\u0995\u09cd\u09af\u09be\u09b2 \u099f\u09cd\u09af\u09b2\u09be\u0987\u099f',e3:'\u09b8\u09bf\u09ad\u09bf\u09b2 \u099f\u09cd\u09af\u09b2\u09be\u0987\u099f',e4:'\u09a6\u09bf\u09ac\u09b8 \u09b6\u09c1\u09b0\u09c1',e5:'\u09a6\u09bf\u09ac\u09b8 \u09b6\u09c7\u09b7',dawn:'\u09ad\u09cb\u09b0',dusk:'\u09b8\u09a8\u09cd\u09a7\u09cd\u09af\u09be',none:'\u09a8\u09c7\u0987',nogps:'\u0985\u09ac\u09b8\u09cd\u09a5\u09be\u09a8 \u09aa\u09be\u0993\u09af\u09bc\u09be \u09af\u09be\u09af\u09bc\u09a8\u09bf\u0964 \u201c\u0985\u09a8\u09cd\u09af \u09b8\u09cd\u09a5\u09be\u09a8\u201d \u09ac\u09c7\u099b\u09c7 \u0985\u0995\u09cd\u09b7\u09be\u0982\u09b6 \u0993 \u09a6\u09cd\u09b0\u09be\u0998\u09bf\u09ae\u09be\u0982\u09b6 \u09a6\u09bf\u09a8\u0964',nocoord:'\u0985\u0995\u09cd\u09b7\u09be\u0982\u09b6 \u0993 \u09a6\u09cd\u09b0\u09be\u0998\u09bf\u09ae\u09be\u0982\u09b6 \u09a6\u09bf\u09a8\u0964',evn:'\u09a6\u09bf\u09ac\u09b8 \u09b6\u09c1\u09b0\u09c1/\u09b6\u09c7\u09b7 = \u09b8\u09c2\u09b0\u09cd\u09af\u09cb\u09a6\u09af\u09bc/\u09b8\u09c2\u09b0\u09cd\u09af\u09be\u09b8\u09cd\u09a4 (\u09b8\u09c2\u09b0\u09cd\u09af\u09c7\u09b0 \u0989\u099a\u09cd\u099a\u09a4\u09be \u2212\u09e6.\u09ee\u09e9\u00b0); \u09b8\u09bf\u09ad\u09bf\u09b2 \u2212\u09ec\u00b0, \u09a8\u099f\u09bf\u0995\u09cd\u09af\u09be\u09b2 \u2212\u09e7\u09e8\u00b0, \u098f\u09cd\u09af\u09be\u09b8\u09cd\u099f\u09cd\u09b0\u09cb\u09a8\u09ae\u09bf\u0995\u09cd\u09af\u09be\u09b2 \u2212\u09e7\u09ee\u00b0\u0964 \u0997\u09be\u09a3\u09bf\u09a4\u09bf\u0995 \u09b9\u09bf\u09b8\u09be\u09ac, \u09a4\u09cd\u09b0\u09c1\u099f\u09bf \u09e7-\u09e8 \u09ae\u09bf\u09a8\u09bf\u099f\u0964 \u09b8\u09ae\u09af\u09bc \u09a8\u09bf\u09b0\u09cd\u09ac\u09be\u099a\u09bf\u09a4 \u09b0\u09c7\u09ab\u09be\u09b0\u09c7\u09a8\u09cd\u09b8 \u09b8\u09ae\u09af\u09bc\u09c7 \u09a6\u09c7\u0996\u09be\u09a8\u09cb \u09b9\u09af\u09bc\u0964',yerr:'\u2212\u09e8\u09e7\u09e6\u09e6 \u09a5\u09c7\u0995\u09c7 \u09e8\u09e6\u09e6\u09e6-\u098f\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7 \u098f\u0995\u099f\u09bf \u09b8\u09be\u09b2 \u09b2\u09bf\u0996\u09c1\u09a8 (\u09ab\u09b8\u09b2\u09aa\u09c2\u09b0\u09cd\u09ac \u09b8\u09be\u09b2 \u098b\u09a3\u09be\u09a4\u09cd\u09ae\u0995 \u099a\u09bf\u09b9\u09cd\u09a8\u09b8\u09b9)\u0964',pv:'\u09a1\u09be\u0989\u09a8\u09b2\u09cb\u09a1 \u09a8\u09be \u09b9\u09b2\u09c7 \u099b\u09ac\u09bf\u099f\u09bf \u099a\u09c7\u09aa\u09c7 \u09a7\u09b0\u09c7 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09a3 \u0995\u09b0\u09c1\u09a8\u0964',clk:'\u0995\u09cb\u09a8\u09cb \u09ae\u09be\u09b8\u09c7\u09b0 \u09b8\u09be\u09b0\u09bf\u09a4\u09c7 \u0995\u09cd\u09b2\u09bf\u0995 \u0995\u09b0\u09b2\u09c7 \u09aa\u09c1\u09b0\u09cb \u09ae\u09be\u09b8 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09b8\u09b9 \u09a6\u09c7\u0996\u09be\u09ac\u09c7\u0964',wnote:'\u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09a4\u09be\u09b0\u09bf\u0996 \u09b0\u09be\u09a4 \u09a5\u09c7\u0995\u09c7 \u09b6\u09c1\u09b0\u09c1 \u09b9\u09af\u09bc\u0964 \u0998\u09b0\u09c7\u09b0 \u0997\u09cd\u09b0\u09c7\u0997\u09b0\u09bf\u09af\u09bc\u09be\u09a8 \u09a4\u09be\u09b0\u09bf\u0996 \u0993 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7\u09b0 \u09ac\u09be\u09b0 \u09b8\u09c7\u0987 \u09b0\u09be\u09a4 \u09b6\u09c1\u09b0\u09c1\u09b0 \u09a6\u09bf\u09a8\u09c7\u09b0\u0964',leap:'\u09b6\u09be\u09b9\u09b0\u09be\u0987\u09a8\u09c7\u09b0 \u09ac\u099b\u09b0',oor:'\u09b8\u09c0\u09ae\u09be\u09b0 \u09ac\u09be\u0987\u09b0\u09c7',pick:'\u098f\u0995\u099f\u09bf \u09a4\u09be\u09b0\u09bf\u0996 \u09ac\u09c7\u099b\u09c7 \u09a8\u09bf\u09a8\u0964',range:'\u098f\u0987 \u09a4\u09be\u09b0\u09bf\u0996 FLC-\u09b0 \u09b8\u09c0\u09ae\u09be\u09b0 \u09ac\u09be\u0987\u09b0\u09c7 (\u09aa\u09cd\u09b0\u09be\u09af\u09bc \u09ee\u09ed \u0996\u09cd\u09b0\u09c0\u09b7\u09cd\u099f\u09aa\u09c2\u09b0\u09cd\u09ac \u09a5\u09c7\u0995\u09c7 \u09ea\u09e6\u09e7\u09ea \u0996\u09cd\u09b0\u09c0\u09b7\u09cd\u099f\u09be\u09ac\u09cd\u09a6\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7 \u098f\u0995\u099f\u09bf \u09a4\u09be\u09b0\u09bf\u0996 \u09a6\u09bf\u09a8)\u0964',\nnote:'\u09b0\u09c7\u09ab\u09be\u09b0\u09c7\u09a8\u09cd\u09b8 \u09b8\u09ae\u09af\u09bc \u09b9\u09bf\u09b8\u09c7\u09ac\u09c7 \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6 \u09ac\u09be \u0986\u09aa\u09a8\u09be\u09b0 \u09a1\u09bf\u09ad\u09be\u0987\u09b8\u09c7\u09b0 \u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09af\u09bc \u09b8\u09ae\u09af\u09bc, \u09af\u09c7\u099f\u09bf \u09ac\u09c7\u099b\u09c7 \u09a8\u09c7\u09ac\u09c7\u09a8\u0964 \u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09af\u09bc \u09b8\u09ae\u09af\u09bc\u09c7 \u09a1\u09c7-\u09b2\u09be\u0987\u099f \u09b8\u09c7\u09ad\u09bf\u0982\u09af\u09bc\u09c7\u09b0 \u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09a8\u09c7\u09b0 \u09a6\u09bf\u09a8\u09c7 \u09b8\u09c0\u09ae\u09be\u09a8\u09be\u09af\u09bc \u09e7 \u0998\u09a3\u09cd\u099f\u09be\u09b0 \u09b9\u09c7\u09b0\u09ab\u09c7\u09b0 \u09b9\u09a4\u09c7 \u09aa\u09be\u09b0\u09c7\u0964 \u09aa\u09cd\u09b0\u09a4\u09bf\u09a6\u09bf\u09a8 \u09b0\u09be\u09a4 \u09e6\u09ed:\u09e9\u09e6 \u09aa\u09bf \u098f\u09ae \u09a5\u09c7\u0995\u09c7 \u09a8\u09a4\u09c1\u09a8 \u09a4\u09be\u09b0\u09bf\u0996 \u09b6\u09c1\u09b0\u09c1\u0964 \u09b6\u09c2\u09a8\u09cd\u09af \u09b8\u09be\u09b2 \u09b6\u09c1\u09b0\u09c1 \u09e7 \u099c\u09be\u09a8\u09c1\u09af\u09bc\u09be\u09b0\u09bf \u09e8\u09e6\u09e7\u09ea-\u09b0 \u09b0\u09be\u09a4\u0964 \u09b6\u09be\u09b9\u09b0\u09be\u0987\u09a8\u09c7\u09b0 \u09ac\u099b\u09b0 \u09eb\u09e6,\u09ec\u09ef\u09ed \u09ac\u099b\u09b0\u09c7\u09b0 \u099a\u0995\u09cd\u09b0\u09c7 \u09ec,\u09e8\u09ed,\u09e6\u09e9\u09ea \u099a\u09a8\u09cd\u09a6\u09cd\u09b0\u09ae\u09be\u09b8\u09c7\u09b0 \u09b9\u09bf\u09b8\u09be\u09ac\u09c7 \u09a8\u09bf\u09b0\u09cd\u09a7\u09be\u09b0\u09bf\u09a4, \u09b6\u09c1\u09b0\u09c1\u09b0 \u09ac\u099b\u09b0\u0997\u09c1\u09b2\u09cb \u09e6, \u09e9, \u09ec, \u09ee, \u09e7\u09e7, \u09e7\u09ea, \u09e7\u09ed, \u09e7\u09ef, \u09e8\u09e8, \u09e8\u09eb\u0964 \u09b8\u09c7\u0987 \u09ac\u099b\u09b0\u09c7\u09b0 \u09aa\u09cd\u09b0\u09a5\u09ae \u09a6\u09c1\u0987 \u099a\u09a8\u09cd\u09a6\u09cd\u09b0\u09ae\u09be\u09b8 \u09ae\u09bf\u09b2\u09c7 \u09b0\u09ac\u09bf\u0989\u09b2 \u0986\u0989\u09af\u09bc\u09be\u09b2\u0964 \u09a8\u09bf\u0989 \u09ae\u09c1\u09a8\u09c7\u09b0 \u09b8\u09ae\u09af\u09bc \u0997\u09be\u09a3\u09bf\u09a4\u09bf\u0995 \u09b8\u09c2\u09a4\u09cd\u09b0\u09c7 \u0997\u09a3\u09a8\u09be, \u09a4\u09cd\u09b0\u09c1\u099f\u09bf \u0995\u09af\u09bc\u09c7\u0995 \u09ae\u09bf\u09a8\u09bf\u099f\u0964 \u09a6\u09c2\u09b0 \u09ad\u09ac\u09bf\u09b7\u09cd\u09af\u09a4\u09c7 (\u09e8\u09e7\u09eb\u09e6-\u098f\u09b0 \u09aa\u09b0) \u09aa\u09c3\u09a5\u09bf\u09ac\u09c0\u09b0 \u0998\u09c2\u09b0\u09cd\u09a3\u09a8\u09c7\u09b0 \u0985\u09a8\u09bf\u09b6\u09cd\u099a\u09af\u09bc\u09a4\u09be\u09af\u09bc \u09b8\u09ae\u09af\u09bc \u0995\u09af\u09bc\u09c7\u0995 \u0998\u09a3\u09cd\u099f\u09be \u09aa\u09b0\u09cd\u09af\u09a8\u09cd\u09a4 \u09ac\u09a6\u09b2\u09be\u09a4\u09c7 \u09aa\u09be\u09b0\u09c7, \u09ab\u09b2\u09c7 \u0995\u09cb\u09a8\u09cb \u09ae\u09be\u09b8\u09c7\u09b0 \u09b6\u09c1\u09b0\u09c1 \u098f\u0995\u09a6\u09bf\u09a8 \u098f\u09a6\u09bf\u0995-\u0993\u09a6\u09bf\u0995 \u09b9\u09a4\u09c7 \u09aa\u09be\u09b0\u09c7\u0964 \u09e7\u09eb\u09ee\u09e8-\u09b0 \u0986\u0997\u09c7\u09b0 \u09a4\u09be\u09b0\u09bf\u0996 \u09aa\u09cd\u09b0\u09b2\u09c7\u09aa\u09cd\u099f\u09bf\u0995 \u0997\u09cd\u09b0\u09c7\u0997\u09b0\u09bf\u09af\u09bc\u09be\u09a8 \u0995\u09cd\u09af\u09be\u09b2\u09c7\u09a8\u09cd\u09a1\u09be\u09b0\u09c7 \u09a6\u09c7\u0996\u09be\u09a8\u09cb \u09b9\u09af\u09bc (\u099c\u09c1\u09b2\u09bf\u09af\u09bc\u09be\u09a8\u09c7\u09b0 \u09b8\u0999\u09cd\u0997\u09c7 \u0995\u09af\u09bc\u09c7\u0995 \u09a6\u09bf\u09a8\u09c7\u09b0 \u09ac\u09cd\u09af\u09ac\u09a7\u09be\u09a8 \u0986\u099b\u09c7), \u0986\u09b0 \u09e7 \u0996\u09cd\u09b0\u09c0\u09b7\u09cd\u099f\u09aa\u09c2\u09b0\u09cd\u09ac = \u099c\u09cd\u09af\u09cb\u09a4\u09bf\u09b0\u09cd\u09ac\u09bf\u099c\u09cd\u099e\u09be\u09a8\u09c7\u09b0 \u09e6 \u09b8\u09be\u09b2\u0964 \u0985\u09a4\u09c0\u09a4\u09c7\u09b0 \u09a8\u09bf\u0989 \u09ae\u09c1\u09a8\u09c7\u09b0 \u09b8\u09ae\u09af\u09bc\u09c7 \u09a4\u09cd\u09b0\u09c1\u099f\u09bf \u0986\u09b0\u0993 \u09ac\u09c7\u09b6\u09bf \u09b9\u09a4\u09c7 \u09aa\u09be\u09b0\u09c7\u0964 \u09b6\u09c2\u09a8\u09cd\u09af \u09b8\u09be\u09b2\u09c7\u09b0 \u0986\u0997\u09c7\u09b0 \u09b8\u09be\u09b2 \u201c\u09ab\u09b8\u09b2\u09aa\u09c2\u09b0\u09cd\u09ac\u201d \u09a8\u09be\u09ae\u09c7 \u09b2\u09c7\u0996\u09be \u09b9\u09af\u09bc\u0964'},\nen:{ttl:'FLC \u00b7 Faez Lunisolar Calendar',h1:'FLC \u00b7 Faez Lunisolar Calendar',conv:'Date converter',go:'Show',hint:'Pick a date and time, then press \u201cShow\u201d. The time follows the selected reference time.',yr:'Year',tm:'Month',ts:'Starts (night)',td:'Days',rules:'Rules',rtl:'Reference time',obd:'Bangladesh (UTC+6)',oloc:'Your local time',acd:'Gregorian date',act:'Time',ayn:'Year number',\ntod:'Today',am:'AM',pm:'PM',pth:'hh',ptm:'mm',ath:'Hour',atm:'Minute',atp:'AM/PM',badt:'Enter a valid time (hour 1\u201312, minute 0\u201359).',pdd:'DD',pmm:'MM',pyy:'YYYY',add:'Day',amm:'Month',ayy:'Year',badd:'Enter the date as DD/MM/YYYY using only \u201c/\u201d (e.g. 13/11/2026).',ev:'Summary of Events',aed:'Date',ael:'Location',ldh:'Dhaka, Bangladesh',lgps:'My location (GPS)',lcus:'Other place (latitude/longitude)',pla:'Latitude (e.g. 23.81)',plo:'Longitude (e.g. 90.41)',e0:'Night start',e1:'Astronomical twilight',e2:'Nautical twilight',e3:'Civil twilight',e4:'Day start (sunrise)',e5:'Day end (sunset)',dawn:'dawn',dusk:'dusk',none:'none',nogps:'Location unavailable. Choose \u201cOther place\u201d and enter latitude and longitude.',nocoord:'Enter latitude and longitude.',evn:'Day start/end = sunrise/sunset (sun altitude \u22120.833\u00b0); civil \u22126\u00b0, nautical \u221212\u00b0, astronomical \u221218\u00b0. Computed mathematically, error 1\u20132 minutes. Times are shown in the selected reference time.',yerr:'Enter a year from \u22122100 to 2000 (use a minus sign for years before FLC 0).',pv:'If the download does not start, press and hold the image to save it.',clk:'Tap a month row to see the whole month by week.',wnote:'Each date starts at night. The Gregorian date and weekday in each cell are those of the day on which that night begins.',leap:'Shahrain year',oor:'Out of range',pick:'Pick a date.',range:'This date is outside the FLC range (use a date between about 87 BCE and 4014 CE).',\nnote:'The reference time is either Bangladesh or your device\u2019s local time, whichever you choose. In local time, a daylight-saving change day can shift the boundary by 1 hour. A new date begins every day at 7:30 PM. Year 0 begins on the night of 1 January 2014. Shahrain years are set by a 50,697-year cycle of 627,034 lunar months; the first ones are 0, 3, 6, 8, 11, 14, 17, 19, 22, 25. In those years the first two lunar months together form Rabi\u2019 al-Awwal. New-moon times are computed mathematically, with an error of a few minutes. Far in the future (after 2150), uncertainty in Earth\u2019s rotation can shift times by several hours, so a month may start a day earlier or later. Dates before 1582 are shown in the proleptic Gregorian calendar (a few days apart from the Julian), and 1 BCE = astronomical year 0. New-moon times in the distant past can be off by more. Years before FLC 0 are written \u201cPre-FLC\u201d.'}};\nfunction dTf(y){let t,u;\n if(y<-500){u=(y-1820)/100;return -20+32*u*u}\n if(y<500){u=y/100;return 10583.6-1014.41*u+33.78311*u**2-5.952053*u**3-0.1798452*u**4+0.022174192*u**5+0.0090316521*u**6}\n if(y<1600){u=(y-1000)/100;return 1574.2-556.01*u+71.23472*u**2+0.319781*u**3-0.8503463*u**4-0.005050998*u**5+0.0083572073*u**6}\n if(y<1700){t=y-1600;return 120-0.9808*t-0.01532*t*t+t**3/7129}\n if(y<1800){t=y-1700;return 8.83+0.1603*t-0.0059285*t*t+0.00013336*t**3-t**4/1174000}\n if(y<1860){t=y-1800;return 13.72-0.332447*t+0.0068612*t*t+0.0041116*t**3-0.00037436*t**4+0.0000121272*t**5-0.0000001699*t**6+0.000000000875*t**7}\n if(y<1900){t=y-1860;return 7.62+0.5737*t-0.251754*t*t+0.01680668*t**3-0.0004473624*t**4+t**5/233174}\n if(y<1920){t=y-1900;return -2.79+1.494119*t-0.0598939*t*t+0.0061966*t**3-0.000197*t**4}\n if(y<1941){t=y-1920;return 21.2+0.84493*t-0.0761*t*t+0.0020936*t**3}\n if(y<1961){t=y-1950;return 29.07+0.407*t-t*t/233+t**3/2547}\n if(y<1986){t=y-1975;return 45.45+1.067*t-t*t/260-t**3/718}\n if(y<2005){t=y-2000;return 63.86+0.3345*t-0.060374*t*t+0.0017275*t**3+0.000651814*t**4+0.00002373599*t**5}\n if(y<2050){t=y-2000;return 62.92+0.32217*t+0.005589*t*t}\n u=(y-1820)/100;return -20+32*u*u-(y<2150?0.5628*(2150-y):0)}\nfunction nmMs(k){\n const T=k/1236.85,T2=T*T,T3=T2*T,T4=T3*T,s=Math.sin;\n let J=2451550.09766+29.530588861*k+0.00015437*T2-0.00000015*T3+0.00000000073*T4;\n const E=1-0.002516*T-0.0000074*T2,\n M=(2.5534+29.1053567*k-0.0000014*T2-0.00000011*T3)*D2R,\n P=(201.5643+385.81693528*k+0.0107582*T2+0.00001238*T3-0.000000058*T4)*D2R,\n F=(160.7108+390.67050284*k-0.0016118*T2-0.00000227*T3+0.000000011*T4)*D2R,\n O=(124.7746-1.56375588*k+0.0020672*T2+0.00000215*T3)*D2R;\n J+=-0.4072*s(P)+0.17241*E*s(M)+0.01608*s(2*P)+0.01039*s(2*F)+0.00739*E*s(P-M)-0.00514*E*s(P+M)+0.00208*E*E*s(2*M)-0.00111*s(P-2*F)-0.00057*s(P+2*F)+0.00056*E*s(2*P+M)-0.00042*s(3*P)+0.00042*E*s(M+2*F)+0.00038*E*s(M-2*F)-0.00024*E*s(2*P-M)-0.00017*s(O);\n const dT=dTf(2000+k/12.3685);\n return (J-dT/86400-2440587.5)*DAY;\n}\nconst isL=y=>(((y*18670+4096)%50697)+50697)%50697<18670;\nlet NEG=0;for(let y=MINY;y<0;y++)NEG+=isL(y)?13:12;\nconst T=NEG+N,NM=[];for(let j=0;j<T;j++)NM.push(nmMs(K0+j-NEG));\nconst YR=[],OFF=[],Y={};\n(function(){let i=0;for(let y=MINY;i<T;y++){const leap=isL(y),n=leap?13:12;Y[y]={y,leap,i0:i,n};for(let o=0;o<n&&i+o<T;o++){YR[i+o]=y;OFF[i+o]=o}i+=n}})();\nconst mkU=(y,m,d,h,mi)=>{const x=new Date(0);x.setUTCFullYear(y,m,d);x.setUTCHours(h,mi||0,0,0);return x.getTime()};\nconst mkL=(y,m,d,h,mi)=>{const x=new Date(2000,0,1,0,0,0,0);x.setFullYear(y,m,d);x.setHours(h,mi||0,0,0);return x.getTime()};\nconst NH=19,NMIN=30;let S=[];\nfunction build(){S=NM.map(t=>{const p=new Date(t+off(t));return LOCAL?mkL(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate(),NH,NMIN):mkU(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate(),NH-6,NMIN)})}\nfunction lookup(ms){\n if(ms<S[0]||ms>=S[T-15])return null;\n let j=0;while(S[j+1]<=ms)j++;\n const y=Y[YR[j]],o=OFF[j],leap=y.leap,month=leap?Math.max(o,1):o+1;\n const a=(leap&&o===1)?j-1:j,e=(leap&&a===y.i0)?a+2:a+1;\n return{year:y.y,month,a,e,day:Math.floor((ms-S[a])/DAY)+1,len:Math.round((S[e]-S[a])/DAY),y};\n}\nfunction gdate(ms){const p=new Date(ms+off(ms));return bn(p.getUTCDate())+' '+GM[p.getUTCMonth()]+' '+yfm(p.getUTCFullYear())+', '+WD[p.getUTCDay()]}\nfunction gclock(ms){const p=new Date(ms+off(ms));return bn(String(p.getUTCHours()).padStart(2,'0')+':'+String(p.getUTCMinutes()).padStart(2,'0'))}\nfunction monthsOf(y){const r=[];for(let m=1;m<=12;m++){const a=y.leap?(m===1?y.i0:y.i0+m):y.i0+m-1,b=m===12?y.i0+y.n:(y.leap?(m===1?y.i0+2:y.i0+m+1):y.i0+m);r.push({m,a,len:Math.round((S[b]-S[a])/DAY)})}return r}\nfunction describe(ms){const r=lookup(ms);return r?(LANG==='bn'?'FLC: '+ylab(r.year)+', '+MN[r.month-1]+' \u09ae\u09be\u09b8\u09c7\u09b0 '+bn(r.day)+' \u09a4\u09be\u09b0\u09bf\u0996':'FLC: '+ylab(r.year)+', '+MN[r.month-1]+', day '+r.day):null}\nlet CUR=null;\nconst parseYear=v=>{const q=en(String(v)).trim(),d=parseInt(q.replace(/[^0-9]/g,''),10);return isNaN(d)?NaN:(/^[-\u2212\u2013]/.test(q)||/\u09ab\u09b8\u09b2\u09aa\u09c2\u09b0\u09cd\u09ac|pre/i.test(q)?-d:d)};\nconst dmy=p=>String(p.getUTCDate()).padStart(2,'0')+'/'+String(p.getUTCMonth()+1).padStart(2,'0')+'/'+p.getUTCFullYear();\nconst byId=i=>document.getElementById(i);\nconst setDF=(ids,y,m,d)=>{byId(ids[0]).value=bn(String(d).padStart(2,'0'));byId(ids[1]).value=bn(String(m).padStart(2,'0'));byId(ids[2]).value=bn(y)};\nconst setCd=p=>setDF(['cdd','cdm','cdy'],p.getUTCFullYear(),p.getUTCMonth()+1,p.getUTCDate());\nconst setEd=p=>setDF(['edd','edm','edy'],p.getUTCFullYear(),p.getUTCMonth()+1,p.getUTCDate());\nconst setCt=p=>{let h=p.getUTCHours();byId('ctp').value=h>=12?'1':'0';h=h%12||12;byId('cth').value=bn(String(h).padStart(2,'0'));byId('ctm').value=bn(String(p.getUTCMinutes()).padStart(2,'0'))};\nconst readDate=ids=>{const s=ids.map(i=>byId(i).value.trim()).join('/');if(s==='//')return'empty';const mt=en(s).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(-?\\d{1,5})$/);\n if(!mt||+mt[2]<1||+mt[2]>12||new Date(mkU(+mt[3],mt[2]-1,+mt[1],12,0)).getUTCDate()!==+mt[1])return null;return{y:+mt[3],m:+mt[2],d:+mt[1]}};\nconst readTime=()=>{const h=en(byId('cth').value.trim()),m=en(byId('ctm').value.trim());if(!h&&!m)return{h:12,mi:0};\n if(!/^\\d{1,2}$/.test(h)||!(m===''||/^\\d{1,2}$/.test(m)))return null;const hh=+h,mm=m===''?0:+m;if(hh<1||hh>12||mm>59)return null;return{h:(hh%12)+(byId('ctp').value==='1'?12:0),mi:mm}};\nconst sy=n=>(n<0?'\u2212':'')+bn(Math.abs(n));\nconst ylab=n=>LANG==='bn'?(n<0?'\u09ab\u09b8\u09b2\u09aa\u09c2\u09b0\u09cd\u09ac '+bn(-n)+' \u09b8\u09be\u09b2':bn(n)+' \u09b8\u09be\u09b2'):(n<0?'Pre-FLC '+(-n):'Year '+n);\nconst yfm=y=>y>0?bn(y):bn(1-y)+(LANG==='bn'?' \u0996\u09cd\u09b0\u09c0\u09b7\u09cd\u099f\u09aa\u09c2\u09b0\u09cd\u09ac':' BCE');\nconst en=s=>s.replace(/[\u09e6-\u09ef]/g,d=>'\u09e6\u09e7\u09e8\u09e9\u09ea\u09eb\u09ec\u09ed\u09ee\u09ef'.indexOf(d));\nlet SEL=null,FOC=null,TY=0;const hi=()=>FOC||CUR;\nfunction showMonth(){\n const mp=document.getElementById('mp');\n if(!SEL){mp.hidden=true;return}\n const x=monthsOf(Y[SEL.n])[SEL.m-1],dm=d=>{const t=S[x.a]+(d-1)*DAY;return new Date(t+off(t))},gs=p=>bn(p.getUTCDate())+' '+GSH[LANG][p.getUTCMonth()],f=dm(1),l=dm(x.len);\n let h='<h3>'+MN[SEL.m-1]+' \u00b7 '+ylab(SEL.n)+'<\/h3><div class=\"ms\">'+(LANG==='bn'?bn(x.len)+' \u09a6\u09bf\u09a8':x.len+' days')+' \u00b7 '+gs(f)+' '+yfm(f.getUTCFullYear())+' \u2013 '+gs(l)+' '+yfm(l.getUTCFullYear())+'<br>'+TX[LANG].wnote+'<\/div><div class=\"cal\">';\n h+=WSH[LANG].map(w=>'<div class=\"wh\">'+w+'<\/div>').join('');\n for(let i=0;i<f.getUTCDay();i++)h+='<div class=\"c e\"><\/div>';\n for(let d=1;d<=x.len;d++){const p=dm(d),t=hi()&&hi().year===SEL.n&&hi().month===SEL.m&&hi().day===d;h+='<div class=\"c'+(t?' t':'')+'\"><b>'+bn(d)+'<\/b><small>'+gs(p)+'<\/small><\/div>'}\n mp.innerHTML=h+'<\/div>';mp.hidden=false;\n}\nfunction showYear(){\n const el=id=>document.getElementById(id),n=parseYear(el('yn').value.trim()),y=Y[n];\n if(!y||y.i0+y.n>=T-15){el('tb').innerHTML='<tr><td colspan=\"3\">'+TX[LANG].yerr+'<\/td><\/tr>';el('yl').textContent='';SEL=null;showMonth();return}\n el('yn').value=sy(n);TY=n;if(SEL&&SEL.n!==n)SEL=null;el('yl').textContent=(n<0?(LANG==='bn'?'\u09ab\u09b8\u09b2\u09aa\u09c2\u09b0\u09cd\u09ac '+bn(-n):'Pre-FLC '+(-n)):'')+(n<0&&y.leap?' \u00b7 ':'')+(y.leap?TX[LANG].leap:'');\n el('tb').innerHTML=monthsOf(y).map(x=>'<tr data-m=\"'+x.m+'\" tabindex=\"0\" class=\"'+(hi()&&hi().year===n&&x.m===hi().month?'cur ':'')+(SEL&&SEL.n===n&&SEL.m===x.m?'sel':'')+'\"><td>'+MN[x.m-1]+'<\/td><td>'+gdate(S[x.a]).replace(/, .*/,'')+'<\/td><td>'+bn(x.len)+'<\/td><\/tr>').join('');showMonth();\n}\nfunction render(){\n renderEvents();\n const now=Date.now(),r=lookup(now),el=id=>document.getElementById(id);\n if(!r){el('d').textContent='\u2013';el('m').textContent=TX[LANG].oor;el('y').textContent='';el('g').textContent=gdate(now);el('ns').textContent='';el('nx').textContent='';return}\n el('d').textContent=bn(r.day);el('m').textContent=MN[r.month-1];el('y').textContent=ylab(r.year);\n el('g').textContent=LANG==='bn'?'\u0986\u099c '+gdate(now)+(LOCAL?' (\u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09af\u09bc \u09b8\u09ae\u09af\u09bc)':' (\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6 \u09b8\u09ae\u09af\u09bc)'):'Today: '+gdate(now)+(LOCAL?' (local time)':' (Bangladesh time)');\n const t0=S[r.a]+(r.day-1)*DAY,q=new Date(t0+off(t0)),qd=bn(q.getUTCDate())+' '+GM[q.getUTCMonth()]+' '+yfm(q.getUTCFullYear());\n el('ns').textContent=LANG==='bn'?'\u09b0\u09be\u09a4 \u09b6\u09c1\u09b0\u09c1\u09b0 \u09ac\u09be\u09b0: '+WD[q.getUTCDay()]+' ('+qd+', \u09b0\u09be\u09a4 \u09e6\u09ed:\u09e9\u09e6 \u09aa\u09bf \u098f\u09ae)':'Night begins on: '+WD[q.getUTCDay()]+' ('+qd+', 7:30 PM)';\n const nxt=S[r.a]+r.day*DAY;\n el('nx').textContent=LANG==='bn'?(r.day>=r.len?'\u09aa\u09b0\u09ac\u09b0\u09cd\u09a4\u09c0 \u09ae\u09be\u09b8 \u09b6\u09c1\u09b0\u09c1: ':'\u09aa\u09b0\u09ac\u09b0\u09cd\u09a4\u09c0 \u09a4\u09be\u09b0\u09bf\u0996 \u09b6\u09c1\u09b0\u09c1: ')+gdate(nxt).split(',')[0]+' \u09b0\u09be\u09a4 \u09e6\u09ed:\u09e9\u09e6 \u09aa\u09bf \u098f\u09ae':(r.day>=r.len?'Next month starts: ':'Next day starts: ')+gdate(nxt).split(',')[0]+' at 7:30 PM';\n const f=Math.min(1,(now-S[r.a])/(r.len*DAY));\n el('arc').setAttribute('stroke-dasharray',(276.5*f).toFixed(1)+' 276.5');\n CUR=r;if(!el('yn').value)el('yn').value=bn(r.year);showYear();\n}\nfunction convert(src){\n const o=byId('cr'),X=TX[LANG],live=src==='c'||src==='e',say=m=>{if(!live){o.removeAttribute('data-t');o.textContent=m}};\n const dt=readDate(['cdd','cdm','cdy']);if(dt==='empty'){say(X.pick);return}if(!dt){say(X.badd);return}\n const tm=readTime();if(!tm){say(X.badt);return}\n o.removeAttribute('data-t');\n const{y:Y_,m:M_,d:D_}=dt,{h,mi}=tm,ms=LOCAL?mkL(Y_,M_-1,D_,h,mi):mkU(Y_,M_-1,D_,h-6,mi),r=lookup(ms),\n ts=bn(String(h%12||12).padStart(2,'0'))+':'+bn(String(mi).padStart(2,'0'))+' '+(h>=12?X.pm:X.am);\n o.textContent=r?gdate(ms).split(',')[0]+', '+ts+' \u2192 '+describe(ms).slice(5)+(LANG==='bn'?' (\u09ae\u09be\u09b8 '+bn(r.len)+' \u09a6\u09bf\u09a8\u09c7\u09b0)':' (month: '+r.len+' days)'):X.range;\n if(src){if(src!=='e')setDF(['edd','edm','edy'],Y_,M_,D_);\n  if(r){FOC=r;SEL={n:r.year,m:r.month};byId('yn').value=sy(r.year);showYear()}else FOC=null;\n  renderEvents()}\n}\nconst noonOf=(a,d)=>S[a]+(d-1)*DAY+16.5*36e5;\nconst evSync=()=>{const dt=readDate(['edd','edm','edy']);if(dt&&dt!=='empty'){setDF(['cdd','cdm','cdy'],dt.y,dt.m,dt.d);convert('e')}else renderEvents()};\nfunction yearGo(){\n const n=parseYear(byId('yn').value),y=Y[n];\n if(!y||y.i0+y.n>=T-15){showYear();return}\n const b=hi(),mo=monthsOf(y)[(b?b.month:1)-1],t=noonOf(mo.a,Math.min(b?b.day:1,mo.len)),p=new Date(t+off(t));\n setCd(p);setCt(p);convert('y')}\nconst rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};\nasync function makeJpg(n){\n const y=Y[n],mo=monthsOf(y),W=2480,H=3508,M=140,GAP=50,CW=(W-2*M-2*GAP)/3,bl=LANG==='bn';\n const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');\n const F=(w,z)=>w+' '+Math.round(z)+'px \"Noto Sans Bengali\",system-ui,sans-serif';\n try{await document.fonts.load(F(600,40),'\u0985\u09951');await document.fonts.load(F(400,30),'\u0985\u09951');await document.fonts.load(F(700,40),'\u0985\u09951')}catch(e){}\n const K={bg:'#f7f5ec',ink:'#1f2a22',mute:'#68756b',acc:'#3b6a3a',gold:'#b88a1e',line:'#d8dbc9',card:'#fffdf7'};\n const pd=t=>new Date(t+off(t)),dm=(a,d)=>pd(S[a]+(d-1)*DAY),gf=p=>bn(p.getUTCDate())+' '+GM[p.getUTCMonth()]+' '+yfm(p.getUTCFullYear());\n const info=mo.map(x=>{const f=dm(x.a,1),lead=f.getUTCDay();return{...x,lead,rows:Math.ceil((lead+x.len)/7)}});\n const top=490,bot=H-130,HH=200,PB=30;\n const rh=ch=>[0,1,2,3].map(r=>Math.max(...info.slice(r*3,r*3+3).map(i=>HH+i.rows*ch+PB)));\n let ch=100;while(ch>40&&rh(ch).reduce((a,b)=>a+b,0)+3*GAP>bot-top)ch-=2;\n const RH=rh(ch);\n c.fillStyle=K.bg;c.fillRect(0,0,W,H);\n c.fillStyle=K.gold;c.beginPath();c.arc(W-M-120,210,100,0,7);c.fill();\n c.fillStyle=K.bg;c.beginPath();c.arc(W-M-78,190,92,0,7);c.fill();\n c.textBaseline='alphabetic';c.textAlign='left';\n c.fillStyle=K.acc;c.font=F(700,150);c.fillText(bl?'\u09ab\u09b8\u09b2 \u09ac\u09b0\u09cd\u09b7':'FLC',M,225);\n c.fillStyle=K.ink;c.font=F(600,92);c.fillText(ylab(n),M,345);\n const nd=Math.round((S[y.i0+y.n]-S[y.i0])/DAY);\n c.fillStyle=K.mute;c.font=F(400,38);\n c.fillText('Faez Lunisolar Calendar \u00b7 '+gf(pd(S[y.i0]))+' \u2013 '+gf(pd(S[y.i0+y.n]))+' \u00b7 '+(bl?bn(nd)+' \u09a6\u09bf\u09a8':nd+' days')+(y.leap?' \u00b7 '+TX[LANG].leap:''),M,415);\n c.strokeStyle=K.gold;c.lineWidth=5;c.beginPath();c.moveTo(M,445);c.lineTo(W-M,445);c.stroke();\n const cw=(CW-40)/7,sz=Math.min(40,ch*.4);let yy=top;\n for(let r=0;r<4;r++){\n  for(let k=0;k<3;k++){const x=info[r*3+k],X=M+k*(CW+GAP),Y0=yy;\n   c.fillStyle=K.card;c.strokeStyle=K.line;c.lineWidth=3;rr(c,X,Y0,CW,RH[r],28);c.fill();c.stroke();\n   c.textAlign='left';c.fillStyle=K.acc;c.font=F(700,50);c.fillText(bn(x.m)+'. '+MN[x.m-1],X+24,Y0+66);\n   c.textAlign='right';c.fillStyle=K.mute;c.font=F(400,32);c.fillText(bl?bn(x.len)+' \u09a6\u09bf\u09a8':x.len+' days',X+CW-24,Y0+66);\n   if(y.leap&&x.m===1){c.textAlign='left';c.fillStyle=K.gold;c.font=F(600,28);c.fillText(bl?'\u09b6\u09be\u09b9\u09b0\u09be\u0987\u09a8 \u00b7 \u09a6\u09c1\u0987 \u099a\u09a8\u09cd\u09a6\u09cd\u09b0\u09ae\u09be\u09b8':'Shahrain \u00b7 two lunar months',X+24,Y0+106)}\n   c.textAlign='center';c.fillStyle=K.mute;c.font=F(600,26);\n   WSH[LANG].forEach((w,j)=>c.fillText(w,X+20+j*cw+cw/2,Y0+150));\n   const mn=[1];if(y.leap&&x.m===1)mn.push(Math.round((S[x.a+1]-S[x.a])/DAY)+1);\n   for(let d=1;d<=x.len;d++){const idx=x.lead+d-1,cx=X+20+(idx%7)*cw+cw/2,cy=Y0+HH-20+Math.floor(idx/7)*ch,p=dm(x.a,d);\n    if(mn.includes(d)){c.strokeStyle=K.gold;c.lineWidth=4;c.beginPath();c.arc(cx,cy+ch*.46-sz*.35,sz*.8,0,7);c.stroke()}\n    c.fillStyle=K.ink;c.font=F(600,sz);c.fillText(bn(d),cx,cy+ch*.46);\n    c.fillStyle=K.mute;c.font=F(400,Math.min(22,ch*.22));c.fillText(bn(p.getUTCDate())+' '+GSH[LANG][p.getUTCMonth()],cx,cy+ch*.86)}\n  }\n  yy+=RH[r]+GAP}\n c.textAlign='left';c.fillStyle=K.mute;c.font=F(400,28);\n c.fillText(bl?'\u09b0\u09c7\u09ab\u09be\u09b0\u09c7\u09a8\u09cd\u09b8 \u09b8\u09ae\u09af\u09bc: '+(LOCAL?'\u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09af\u09bc \u09b8\u09ae\u09af\u09bc':'\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6 (UTC+\u09ec)')+' \u00b7 \u09aa\u09cd\u09b0\u09a4\u09bf\u09a6\u09bf\u09a8 \u09b0\u09be\u09a4 \u09e6\u09ed:\u09e9\u09e6 \u09aa\u09bf \u098f\u09ae \u09a5\u09c7\u0995\u09c7 \u09a8\u09a4\u09c1\u09a8 \u09a4\u09be\u09b0\u09bf\u0996 \u09b6\u09c1\u09b0\u09c1':'Reference time: '+(LOCAL?'local time':'Bangladesh (UTC+6)')+' \u00b7 a new date begins every day at 7:30 PM',M,H-85);\n c.fillText(bl?'\u0998\u09b0\u09c7\u09b0 \u0997\u09cd\u09b0\u09c7\u0997\u09b0\u09bf\u09af\u09bc\u09be\u09a8 \u09a4\u09be\u09b0\u09bf\u0996 \u0993 \u09ac\u09be\u09b0 \u09b0\u09be\u09a4 \u09b6\u09c1\u09b0\u09c1\u09b0 \u09a6\u09bf\u09a8\u09c7\u09b0 \u00b7 \u09b8\u09cb\u09a8\u09be\u09b2\u09bf \u09ac\u09c3\u09a4\u09cd\u09a4 = \u099a\u09a8\u09cd\u09a6\u09cd\u09b0\u09ae\u09be\u09b8\u09c7\u09b0 \u09b6\u09c1\u09b0\u09c1 (\u09a8\u09bf\u0989 \u09ae\u09c1\u09a8)':'Gregorian date and weekday are those of the day the night begins \u00b7 gold ring = start of a lunar month (new moon)',M,H-45);\n cv.__ch=ch;return cv}\nasync function dlJpg(){\n const n=parseYear(document.getElementById('yn').value.trim()),b=document.getElementById('jb');\n if(!Y[n]||Y[n].i0+Y[n].n>=T-15){showYear();return}\n b.disabled=true;\n try{const cv=await makeJpg(n),blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));\n  let ok=false;const fn='FLC-year-'+(n<0?'pre'+(-n):n)+'.jpg';\n  try{if(window.claude){const d=await claude.use('downloads');if(d&&blob){try{await d.save({filename:fn,data:blob});ok=true}catch(e){if(e&&e.code==='declined')ok=true}}}\n  else if(parent!==window&&blob)ok=await new Promise(res=>{const id=Math.random(),hd=e=>{if(e.data&&e.data.flc=='saved'&&e.data.id==id){removeEventListener('message',hd);res(e.data.ok)}};addEventListener('message',hd);parent.postMessage({flc:'save',id,filename:fn,data:blob},'*');setTimeout(()=>{removeEventListener('message',hd);res(false)},60000)})}catch(e){}\n  if(!ok&&blob){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='FLC-year-'+(n<0?'pre'+(-n):n)+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){}}\n  if(!ok){const pv=document.getElementById('pv');pv.innerHTML='<p>'+TX[LANG].pv+'<\/p><img alt=\"FLC '+n+'\" src=\"'+cv.toDataURL('image/jpeg',0.9)+'\">';pv.hidden=false;pv.scrollIntoView({behavior:'smooth',block:'nearest'})}\n }finally{b.disabled=false}}\nlet GPS=null;\nfunction sunPos(ms){const jd=ms/864e5+2440587.5,T=(jd-2451545)/36525,L0=(280.46646+T*(36000.76983+T*0.0003032))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T),Mr=M*D2R,\n C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289,om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*D2R),\n eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*D2R),decl=Math.asin(Math.sin(eps*D2R)*Math.sin(lam*D2R)),y=Math.tan(eps*D2R/2)**2,L=L0*D2R;\n return{decl,eot:4/D2R*(y*Math.sin(2*L)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*L)-0.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*Mr))}}\nfunction sunAt(d0,lat,lon,alt,rise){let t=d0+(720-4*lon)*6e4;\n for(let k=0;k<3;k++){const{decl,eot}=sunPos(t),c=(Math.sin(alt*D2R)-Math.sin(lat*D2R)*Math.sin(decl))/(Math.cos(lat*D2R)*Math.cos(decl));\n  if(c>1||c<-1)return null;t=d0+(720-4*lon-eot)*6e4+(rise?-1:1)*Math.acos(c)/D2R*4*6e4}\n return t}\nfunction fmtT(ms){const p=new Date(ms+off(ms));let h=p.getUTCHours();const m=String(p.getUTCMinutes()).padStart(2,'0'),pm=h>=12;h=h%12||12;\n return LANG==='bn'?bn(String(h).padStart(2,'0'))+':'+bn(m)+' '+(pm?'\u09aa\u09bf \u098f\u09ae':'\u098f \u098f\u09ae'):h+':'+m+(pm?' PM':' AM')}\nfunction locOf(){const v=document.getElementById('el').value;if(v==='dhaka')return{lat:23.8103,lon:90.4125};\n if(v==='gps')return GPS;const la=parseFloat(document.getElementById('la').value),lo=parseFloat(document.getElementById('lo').value);\n return isNaN(la)||isNaN(lo)||Math.abs(la)>90||Math.abs(lo)>180?null:{lat:la,lon:lo}}\nfunction renderEvents(){\n const D=document,o=D.getElementById('er'),X=TX[LANG],dt=readDate(['edd','edm','edy']);\n if(dt==='empty'){o.textContent=X.pick;return}if(!dt){o.textContent=X.badd;return}\n const Y_=dt.y,M_=dt.m,D_=dt.d,noon=LOCAL?mkL(Y_,M_-1,D_,12,0):mkU(Y_,M_-1,D_,6,0),r=lookup(noon),loc=locOf();\n let h='<div class=\"evh\">'+(r?describe(noon):X.range)+'<\/div>';\n if(!loc){o.innerHTML=h+'<div>'+(D.getElementById('el').value==='gps'?X.nogps:X.nocoord)+'<\/div>';return}\n const q=new Date(noon+loc.lon/15*36e5),d0=mkU(q.getUTCFullYear(),q.getUTCMonth(),q.getUTCDate(),0,0);\n const ns=r?S[r.a]+(r.day-1)*DAY:null,pn=ns?new Date(ns+off(ns)):null;\n const rows=[[X.e0,'',ns?fmtT(ns)+' ('+bn(pn.getUTCDate())+' '+GSH[LANG][pn.getUTCMonth()]+')':'\u2014']];\n [[-18,1,'e1'],[-12,1,'e2'],[-6,1,'e3'],[-0.833,1,'e4'],[-0.833,0,'e5'],[-6,0,'e3'],[-12,0,'e2'],[-18,0,'e1']].forEach(([a,up,k],i)=>{\n  const t=sunAt(d0,loc.lat,loc.lon,a,up),tg=k==='e4'||k==='e5'?'':(up?X.dawn:X.dusk);rows.push([X[k],tg,t==null?X.none:fmtT(t)])});\n o.innerHTML=h+'<table class=\"tbl ev\"><tbody>'+rows.map((x,i)=>'<tr><td>'+bn(i+1)+'. '+x[0]+(x[1]?'<span class=\"tg\">'+x[1]+'<\/span>':'')+'<\/td><td>'+x[2]+'<\/td><\/tr>').join('')+'<\/tbody><\/table><p class=\"evn\">'+X.evn+'<\/p>';\n}\nfunction setLang(l,save){LANG=l;MN=MNS[l];GM=GMS[l];WD=WDS[l];\n if(save)try{localStorage.setItem('flcLang',l)}catch(e){}\n const D=document;D.documentElement.lang=l;D.title=TX[l].ttl;\n D.querySelectorAll('[data-t]').forEach(e=>e.textContent=TX[l][e.dataset.t]);\n D.querySelectorAll('[data-p]').forEach(e=>e.placeholder=TX[l][e.dataset.p]);\n D.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',TX[l][e.dataset.a]));\n D.getElementById('lb').setAttribute('aria-pressed',l==='bn');D.getElementById('le').setAttribute('aria-pressed',l==='en');\n const y=D.getElementById('yn');if(y.value)y.value=bn(en(y.value));\n ['cdd','cdm','cdy','cth','ctm','edd','edm','edy'].forEach(i=>{const f=D.getElementById(i);if(f.value)f.value=bn(en(f.value))});\n if(save){render();if(!D.getElementById('cr').dataset.t)convert()}}\nif(typeof document!=='undefined'){\n try{LOCAL=localStorage.getItem('flcRef')==='loc'}catch(e){}\n document.getElementById('rt').value=LOCAL?'loc':'bd';\n const p=new Date(Date.now()+off(Date.now()));\n setCd(p);setEd(p);setCt(p);\n let l0='bn';try{l0=localStorage.getItem('flcLang')==='en'?'en':'bn'}catch(e){}\n setLang(l0,false);\n build();render();\n document.getElementById('lb').onclick=()=>setLang('bn',true);\n document.getElementById('le').onclick=()=>setLang('en',true);\n document.getElementById('go').onclick=()=>convert('b');\n document.getElementById('yb').onclick=yearGo;\n [['cdd','cdm','cdy'],['edd','edm','edy']].forEach((ids,gi)=>{const fl=ids.map(byId);fl.forEach((f,i)=>{f.oninput=()=>{const v=f.value,c=i<2?v.replace(/[^0-9\u09e6-\u09ef]/g,''):v.replace(/[^0-9\u09e6-\u09ef-]/g,'').replace(/(?!^)-/g,'');if(c!==v)f.value=c;if(i<2&&c.length>=2)fl[i+1].focus();gi===0?convert('c'):evSync()};\n  f.onkeydown=e=>{if(e.key==='Backspace'&&!f.value&&i>0){e.preventDefault();fl[i-1].focus()}}})});\n byId('ctp').onchange=()=>convert('c');\n const th=byId('cth'),tmn=byId('ctm');[th,tmn].forEach((f,i)=>{f.oninput=()=>{const v=f.value,c=v.replace(/[^0-9\u09e6-\u09ef]/g,'');if(c!==v)f.value=c;if(c.length>=2){(i===0?tmn:byId('ctp')).focus()}convert('c')};f.onkeydown=e=>{if(e.key==='Backspace'&&!f.value&&i>0){e.preventDefault();th.focus()}}});\n document.getElementById('evb').onclick=e=>{const c=document.getElementById('evc'),o=c.hidden;c.hidden=!o;e.currentTarget.setAttribute('aria-expanded',String(o))};\n document.getElementById('la').oninput=renderEvents;document.getElementById('lo').oninput=renderEvents;\n document.getElementById('el').onchange=e=>{const v=e.target.value;document.getElementById('cu').hidden=v!=='cus';\n  if(v==='gps'){GPS=null;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(g=>{GPS={lat:g.coords.latitude,lon:g.coords.longitude};renderEvents()},()=>{GPS=null;renderEvents()},{timeout:10000});renderEvents()}else renderEvents()};\n document.getElementById('jb').onclick=dlJpg;\n document.getElementById('tdy').onclick=()=>{FOC=null;const n=Date.now(),q=new Date(n+off(n)),r=lookup(n);setCd(q);setEd(q);setCt(q);byId('pv').hidden=true;\n  if(r){CUR=r;byId('yn').value=sy(r.year);SEL={n:r.year,m:r.month}}showYear();convert(false);renderEvents();if(SEL)byId('mp').scrollIntoView({behavior:'smooth',block:'nearest'})};\n document.getElementById('rt').onchange=e=>{LOCAL=e.target.value==='loc';try{localStorage.setItem('flcRef',e.target.value)}catch(x){}build();const q=new Date(Date.now()+off(Date.now()));setCd(q);setEd(q);setCt(q);FOC=null;document.getElementById('yn').value='';render();convert()};\n document.getElementById('yn').onkeydown=e=>{if(e.key==='Enter')yearGo()};\n const tb=document.getElementById('tb');\n tb.onclick=e=>{const r=e.target.closest('tr[data-m]');if(!r)return;const n=TY,m=+r.dataset.m;\n  if(SEL&&SEL.n===n&&SEL.m===m){SEL=null;showYear();return}\n  const y=Y[n];if(!y)return;const mo=monthsOf(y)[m-1],t=noonOf(mo.a,1),p=new Date(t+off(t));setCd(p);setCt(p);convert('y');byId('mp').scrollIntoView({behavior:'smooth',block:'nearest'})};\n tb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tb.onclick(e)}};\n setInterval(render,60000);\n}else{build()}\n<\/script>\n<\/body>\n<\/html>\n";let edT=false;const K='flcapp1';let S,tab='today',view=null,rday='a',armed='',alerts=[];
-const SAMPLE=[['19:30','দিনের শুরু: স্ত্রী ও বাচ্চাদের সময় (ফোন বন্ধ)','0123456'],['19:45','কাপড় ধোয়া','14'],['20:50','নিয়ত ও আজকের ৩টি কাজ লেখা, গরম দুধ বা স্যুপ','012345'],['20:00','ঘুম','6'],['22:00','ঘুম (আলো নেভানো)','012345'],['22:00','রাতজাগা: তাহাজ্জুদ, ধ্যান (ঐচ্ছিক, সপ্তাহ ৯ থেকে)','5'],['04:30','সেহরি','5'],['05:00','ওঠা, পানি','012346'],['05:15','ধ্যান ও আধ্যাত্মিক চর্চা','0123456'],['06:30','সূর্যোদয়ের পর নামাজ ও সূর্যালোক','0123456'],['06:45','ব্যায়াম','012346'],['07:30','গোসল, তরল নাস্তা, বাচ্চারা','012346'],['08:15','ঘর পরিষ্কার','012346'],['08:45','বাইকে অফিস, অফিস পরিষ্কার','01236'],['09:00','গভীর কাজ: চিন্তা, গবেষণা, লেখা, পড়া','01236'],['09:00','সোস্যাল কাজ: মিটিং, সেমিনার, অনুষ্ঠান, বিয়ে','4'],['11:00','ব্যবসা: সরবরাহকারী, কর্মচারী, লবিং','01236'],['11:00','বাজার','26'],['12:00','মধ্যগগনের নামাজ, শক্ত খাবার, ২০ মিনিট ঘুম','012346'],['13:00','রোগীদের সময়','01236'],['15:00','ব্যবসা: ক্লায়েন্ট, লবিং','01236'],['16:30','ছাত্রদের সময়','01236'],['17:25','ইফতার (পরিবারের সাথে)','5'],['18:00','দিনের হিসাব, বাড়ি ফেরা','01236'],['18:45','রাতের খাবার (শেষ শক্ত খাবার)','012346'],['19:15','রাতের নামাজ','0123456']];
-const mk=a=>a.map(x=>({id:uid(),t:x[0],n:x[1],d:x[2]}));
-function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}
-if(!S||!S.v)S={v:1,ref:'bd',routine:mk(SAMPLE),rem:[],todo:[],notes:[],chk:{}};REF=S.ref||'bd'}
-const SECS={routine:()=>S.routine,rem:()=>S.rem,todo:()=>S.todo,notes:()=>S.notes,misc:()=>({ov:S.ov||{},once:S.once||[],chk:S.chk||{},ref:S.ref,order:S.order||null})};
-const hs=j=>{let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return h+':'+j.length};
-let CL=null,syncSt='',pulled=false,tmr=0,watching=false;const H={},dirty={};
-const snapH=()=>{for(const k in SECS)H[k]=hs(JSON.stringify(SECS[k]()))};
-function touch(){S.ts=S.ts||{};for(const k in SECS){const h=hs(JSON.stringify(SECS[k]()));if(h!=H[k]){H[k]=h;S.ts[k]=Date.now();dirty[k]=1;gdDirty=true}}}
-function save2(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function save(){touch();save2();clearTimeout(tmr);tmr=setTimeout(push,1500)}
-const soft=()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()};
-function applyRemote(k,d){try{const v=JSON.parse(d.json);if(k=='misc'){S.ov=v.ov;S.once=v.once;S.chk=v.chk;S.ref=v.ref;S.order=v.order;REF=S.ref||'bd';Object.keys(C).forEach(x=>delete C[x])}else S[k]=v;S.ts[k]=d.ts;H[k]=hs(JSON.stringify(SECS[k]()));return 1}catch(e){return 0}}
-function push(){if(GD.cid&&GD.tok&&gdDirty)gdSync();if(!CL||!pulled)return;for(const k in dirty){const j=JSON.stringify(SECS[k]());if(new TextEncoder().encode(j).length>250000){syncSt='তথ্য খুব বড়, সিঙ্ক হয়নি';continue}const ts=S.ts[k];CL.doc('s_'+k).set({ts,json:j}).then(()=>{if(S.ts[k]==ts)delete dirty[k]}).catch(()=>{syncSt='ত্রুটি'})}}
-function watch(){for(const k in SECS)CL.doc('s_'+k).onSnapshot(sn=>{const d=sn.exists&&sn.data();if(!d||sn.metadata.hasPendingWrites)return;if(d.ts>(S.ts[k]||0)&&applyRemote(k,d)){save2();soft()}},()=>{})}
-let syncMsg='',syncing=false;
-async function startSync(){if(syncing)return;syncing=true;const say=m=>{syncMsg=m;if(tab=='set')soft()};
-try{if(!window.claude){syncSt='বন্ধ';say('এই পাতা claude.ai-এর বাইরে খোলা, তাই সিঙ্ক চলবে না।');return}
-if(!CL)say('সংযোগের চেষ্টা চলছে…');
-if(!CL){let pm=null;try{pm=await claude.use('permissions')}catch(e){}
-if(pm){try{await pm.request(['db','user'])}catch(e){}}
-const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-if(!db||!u){let st='';try{st=pm?JSON.stringify(await pm.state()):''}catch(e){}syncSt='বন্ধ';say('ডেটাবেস='+(db?'আছে':'নেই')+', ব্যবহারকারী='+(u?'আছে':'নেই')+' · অনুমতির অবস্থা: '+(st||'অজানা'));return}
-const id=await u.id();if(!id){syncSt='বন্ধ';say('ব্যবহারকারীর আইডি পাওয়া যায়নি (সাইন-ইন আছে কি?)');return}
-CL=db.collection('data/users/'+id)}
-let ch=0;for(const k in SECS){const sn=await CL.doc('s_'+k).get(),d=sn.exists&&sn.data(),lt=S.ts[k]||0;
-if(d&&d.ts>lt)ch+=applyRemote(k,d);else if(!d&&!sn.metadata.fromCache||d&&d.ts<lt){S.ts[k]=lt||Date.now();dirty[k]=1}}
-pulled=true;syncSt='চালু';save2();push();if(!watching){watching=true;watch()}if(ch)soft();say('শেষ সিঙ্ক: '+new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',hour12:true}))}
-catch(e){syncSt='ত্রুটি';say('ত্রুটি: '+((e&&e.code)||'')+' '+((e&&e.message)||e))}finally{syncing=false}}
-const key=t=>{const[h,m]=t.split(':');return((h*60+ +m-1170)%1440+1440)%1440};
-const fmt=t=>{const h=+t.slice(0,2);return bn(String(h%12||12))+':'+bn(t.slice(3))+' '+(h>=12?'পি এম':'এ এম')};
-const MO=Array.from({length:60},(_,i)=>{const s=String(i).padStart(2,'0');return`<option value="${s}">${bn(s)}</option>`}).join('');
-const HO=Array.from({length:12},(_,i)=>`<option value="${i+1}">${bn(i+1)}</option>`).join('');
-const tsel=t=>{const h=+t.slice(0,2);return`<div class=tp><select data-tp="h" data-v="${h%12||12}">${HO}</select><select data-tp="m" data-v="${t.slice(3)}">${MO}</select><select data-tp="p" data-v="${h>=12?'p':'a'}"><option value=a>এ এম</option><option value=p>পি এম</option></select></div>`};
-const rtRow=x=>`<div class=card data-id="${x.id}"><div class=row>${tsel(x.t)}<button class=g data-del="rt" style="margin-left:auto">✕</button></div><input value="${esc(x.n)}" data-f="n">${x.from||x.to?`<div class=mu>${x.from?'শুরু '+gd(x.from)+' ':''}${x.to?'শেষ '+gd(x.to):''}</div>`:''}<div class=days>${WS.map((w,i)=>`<button class="chip ${x.d.includes(i)?'on':''}" data-dt="${i}">${w}</button>`).join('')}</div></div>`;
-const nowMin=()=>Math.floor(loc(Date.now())/6e4)%1440;
-const gd=D=>new Date(D*864e5).toLocaleDateString('bn-BD',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
-const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-const TABS=[['today','🌙','আজ'],['cal','📅','ক্যালেন্ডার'],['rt','⏱','রুটিন'],['rem','🔔','রিমাইন্ডার'],['todo','✅','করণীয়'],['note','📝','নোট'],['set','⚙️','সেটিং']];
-const fdD=D=>flc(D*864e5+72e6-off(D*864e5)*6e4);
-let vo=0,vD=0,sc='one';
-const act=(x,D,w)=>x.d.includes(w)&&(!x.from||D>=x.from)&&(!x.to||D<=x.to);
-function dayItems(D,w){const o=S.ov[D]||{};return S.routine.filter(x=>act(x,D,w)&&!(o[x.id]&&o[x.id].x)).map(x=>({...x,...(o[x.id]||{}),id:x.id,ovd:!!o[x.id]})).concat(S.once.filter(x=>x.D==D).map(x=>({...x,once:1}))).sort((a,b)=>key(a.t)-key(b.t))}
-const orow=x=>`<div class=card data-id="${x.id}" data-sc="one"><div class=row>${tsel(x.t)}<button class=g data-del="rt" style="margin-left:auto">✕</button></div><input value="${esc(x.n)}" data-f="n">${x.ovd?'<button class=g data-rs=1 style="margin-top:6px">↺ মূল রুটিনে ফেরাও</button>':''}${x.once?'<div class=mu>শুধু এই দিনের কাজ</div>':''}</div>`;
-const frow=x=>`<div class=card data-id="${x.id}" data-sc="from"><div class=row>${tsel(x.t)}<button class=g data-del="rt" style="margin-left:auto">✕</button></div><input value="${esc(x.n)}" data-f="n">${x.from?`<div class=mu>এই সংস্করণ ${gd(x.from)} থেকে</div>`:''}</div>`;
-function vToday(){S.ov=S.ov||{};S.once=S.once||[];const f0=flc(Date.now());if(!f0)return'<div class=card>এই তারিখ FLC শূন্য সালের (১ জানুয়ারি ২০১৪) আগের।</div>';
-vD=f0.D+vo;let f=fdD(vD);if(!f){vo=0;vD=f0.D;f=f0}
-const its=dayItems(vD,f.w),nk=((nowMin()-1170)%1440+1440)%1440;let cur=-1;if(!vo)its.forEach((x,i)=>{if(key(x.t)<=nk)cur=i});
-const ck=S.chk[vD]||{},nr=vo?[]:S.rem.filter(r=>!r.done).sort((a,b)=>a.dt<b.dt?-1:1).slice(0,2),
-lb=vo==0?'আজ':vo==1?'আগামীকাল':vo==-1?'গতকাল':vo>0?bn(vo)+' দিন পরে':bn(-vo)+' দিন আগে',
-fo={day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true};
-return`<div class=card><div class=row><button class=g data-dn=-1>‹</button><div style="flex:1;text-align:center"><div class=mu>${lb} · ${WD[f.w]}-এর রাত থেকে · ${gd(vD)}</div><h1>${bn(f.d)} ${MN[f.m-1]}</h1></div><button class=g data-dn=1>›</button></div><div class=mu style="text-align:center">ফসল ${bn(f.n)}${f.sh?' · শাহরাইন বছর':''} · মাসের ${bn(f.d)}/${bn(f.len)} দিন ${vo?'<button class=g data-dn=0>আজ</button>':''}</div><div class=bar><i style="width:${f.d/f.len*100}%"></i></div></div>`
-+(nr.length?`<div class=card><h2>পরের রিমাইন্ডার</h2>${nr.map(r=>`<div>🔔 ${esc(r.title)} <span class=mu>${new Date(r.dt).toLocaleString('bn-BD',fo)}</span></div>`).join('')}</div>`:'')
-+`<div class=card><div class=row><h2 style="flex:1">রুটিন</h2><button class=g data-edt=1>${edT?'সম্পন্ন':'✎ সম্পাদনা'}</button></div>${edT?`<div class=days><button class="chip ${sc=='one'?'on':''}" data-sc=one>শুধু এই দিন</button><button class="chip ${sc=='from'?'on':''}" data-sc=from>এই দিন থেকে</button><button class="chip ${sc=='all'?'on':''}" data-sc=all>ধারাবাহিক (সব দিন)</button></div><div class=mu style="margin:6px 0">${sc=='one'?'বদল শুধু এই দিনে প্রযোজ্য।':sc=='from'?'বদল এই দিন থেকে সামনের সব সপ্তাহে চলবে; আগের দিনগুলো যেমন ছিল তেমনই থাকবে।':'বদল এই কাজের সব দিনে (আগের ও পরের) প্রযোজ্য; বার বদলানো যাবে।'}</div>`+(sc=='one'?its.map(orow).join(''):S.routine.filter(x=>act(x,vD,f.w)).sort((a,b)=>key(a.t)-key(b.t)).map(sc=='from'?frow:rtRow).join(''))+'<button data-add=rt style="margin-top:8px">+ নতুন কাজ</button>':its.map((x,i)=>`<label class="it ${i==cur?'cur':''}"><input type=checkbox data-chk="${x.id}" ${ck[x.id]?'checked':''}><span><b>${fmt(x.t)}</b> ${esc(x.n)}${x.ovd||x.once?' <span class=mu>(এই দিনের)</span>':''}</span></label>`).join('')||'<div class=mu>এই দিনের জন্য কাজ নেই। ✎ সম্পাদনা চেপে যোগ করো।</div>'}</div>`}
-function vRt(){const L=S.routine.filter(x=>rday=='a'||x.d.includes(rday)).sort((a,b)=>key(a.t)-key(b.t));
-return`<div class=card><div class=days><button class="chip ${rday=='a'?'on':''}" data-rd="a">সব</button>${WD.map((w,i)=>`<button class="chip ${rday==i?'on':''}" data-rd="${i}">${WS[i]}</button>`).join('')}</div><div class=mu style="margin-top:6px">দিন মানে FLC দিন (ওই বারের সন্ধ্যা ৭:৩০ থেকে পরদিন সন্ধ্যা পর্যন্ত)। সময় সন্ধ্যা ৭:৩০ থেকে সাজানো।</div><button data-add="rt" style="margin-top:8px">+ নতুন কাজ</button></div>`
-+L.map(rtRow).join('')}
-function vRem(){const L=[...S.rem].sort((a,b)=>a.dt<b.dt?-1:1),np=window.Notification?Notification.permission:'no';
-return`<div class=card><h2>নতুন রিমাইন্ডার</h2><input id=rt placeholder="কী মনে করাবে?"><input id=rd type=datetime-local value="${iso(new Date(Date.now()+36e5))}"><select id=rr><option value=none>একবার</option><option value=daily>প্রতিদিন</option><option value=weekly>প্রতি সপ্তাহে</option><option value=monthly>প্রতি মাসে (গ্রেগরিয়ান)</option></select><button data-add="rem">যোগ করো</button><div class=mu style="margin-top:8px">অ্যাপ খোলা থাকলে সময়মতো বাজবে। বন্ধ অবস্থায় অ্যালার্ম মোবাইল অ্যাপ সংস্করণে আসবে। ${np=='default'?'<button class=g data-perm=1>নোটিফিকেশন চালু করো</button>':''}</div></div>`
-+L.map(r=>`<div class=card><div class=row><div style="flex:1">${r.done?'✔ ':'🔔 '}${esc(r.title)}<div class=mu>${new Date(r.dt).toLocaleString('bn-BD',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}${r.rep!='none'?' · '+({daily:'প্রতিদিন',weekly:'প্রতি সপ্তাহে',monthly:'প্রতি মাসে'})[r.rep]:''}</div></div><button class=g data-del="rem" data-id="${r.id}">✕</button></div>`).join('')}
-function vTodo(){return`<div class=card><div class=row><input id=tt placeholder="নতুন করণীয়"><button data-add="todo">+</button></div></div><div class=card>${S.todo.map(t=>`<div class=it><input type=checkbox data-td="${t.id}" ${t.done?'checked':''}><span style="flex:1;${t.done?'text-decoration:line-through;color:var(--mu)':''}">${esc(t.t)}</span><button class=g data-del="todo" data-id="${t.id}">✕</button></div>`).join('')||'<div class=mu>কিছু নেই</div>'}${S.todo.some(t=>t.done)?'<button class=g data-clr=1 style="margin-top:8px">সম্পন্নগুলো মুছো</button>':''}</div>`}
-function vNote(){return`<div class=card><button data-add="note">+ নতুন নোট</button></div>`+S.notes.map(n=>`<div class=card data-nid="${n.id}"><div class=row><input value="${esc(n.title)}" data-nf="title" placeholder="শিরোনাম"><button class=g data-del="note" data-id="${n.id}">✕</button></div><textarea data-nf="body" placeholder="লেখো...">${esc(n.body)}</textarea></div>`).join('')}
-function vSet(){const A=(k,t)=>`<button class="g" data-act="${k}" style="margin:4px 4px 0 0">${armed==k?'নিশ্চিত? আবার চাপো':t}</button>`;
-const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-const pwaCard=isStandalone?'':`<div class=card><h2>ফোনে অ্যাপ ইনস্টল (PWA)</h2><div class=mu>ব্রাউজারের মেনু (⋮ বা Share) থেকে <b>"Install app"</b> বা <b>"Add to Home Screen"</b> চেপে এটি আসল অ্যাপের মতো ইনস্টল করতে পারো।</div><button id="pwa-install-btn" onclick="installFasalPwa()" style="margin-top:8px" hidden>📲 এখনই ইনস্টল করো</button></div>`;
-return pwaCard+(window.claude?'':gdCard())+`<div class=card${window.claude?'':' hidden'}><h2>সিঙ্ক (Android ও iPhone)</h2><div class=mu>স্বয়ংক্রিয় সিঙ্ক: <b>${syncSt||'বন্ধ'}</b>. ${esc(syncMsg)} চালু থাকলে একই claude.ai অ্যাকাউন্টে খোলা সব ডিভাইসে তথ্য মিলে যায়। বন্ধ থাকলে তথ্য শুধু এই ডিভাইসে থাকে।</div>${syncSt!='চালু'?'<button class=g data-act="perm" style="margin-top:6px">অনুমতি প্যানেল</button>':''}</div><div class=card><h2>নিচের ট্যাব-বাটনের ক্রম</h2><div class=mu>যেকোনো বাটন ০.৩ সেকেন্ড চেপে ধরে ডানে-বামে সরিয়ে ছেড়ে দাও।</div>${A('ord','আগের ক্রমে ফেরাও')}</div><div class=card><h2>সময়ের মান (রাত ৭:৩০ ও নতুন চাঁদের তারিখ)</h2><select id=ref><option value=bd ${REF=='bd'?'selected':''}>বাংলাদেশ সময় (UTC+৬)</option><option value=loc ${REF=='loc'?'selected':''}>আমার স্থানীয় সময়</option></select></div>
-<div class=card><h2>রুটিন</h2>${A('sample','নমুনা রুটিন ফেরাও')}${A('blank','খালি রুটিন')}</div>
-<div class=card><h2>ব্যাকআপ ও ভাগাভাগি</h2><div class=mu>সব তথ্য শুধু এই ব্রাউজারে থাকে। অন্য ডিভাইসে নিতে নিচের লেখা নকল করে সেখানে ইমপোর্টে বসাও।</div><textarea id=bk readonly>${esc(JSON.stringify(S))}</textarea><button class=g data-act="copy">নকল করো</button><textarea id=im placeholder="ইমপোর্টের লেখা এখানে বসাও"></textarea><button data-act="imp">ইমপোর্ট</button><div id=msg class=mu></div></div>
-<div class=card>${A('wipe','সব তথ্য মুছো')}</div>`}
-const ord=()=>{const a=(S.order||[]).map(k=>TABS.find(t=>t[0]==k)).filter(Boolean);return a.concat(TABS.filter(t=>!a.includes(t)))};
-function render(){$('#nav').innerHTML=ord().map(t=>`<button data-tab="${t[0]}" class="${tab==t[0]?'on':''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
-$('#main').innerHTML=tab=='cal'?'':({today:vToday,rt:vRt,rem:vRem,todo:vTodo,note:vNote,set:vSet})[tab]();
-document.querySelectorAll('select[data-v]').forEach(s=>s.value=s.dataset.v);
-const fr=$('#flcf');fr.hidden=tab!='cal';if(tab=='cal'&&!fr.srcdoc)fr.srcdoc=FLCHTML}
-function showAl(){const a=$('#al');a.hidden=!alerts.length;a.innerHTML=alerts.map(x=>`🔔 ${esc(x)}`).join('<br>')+'<br><button data-clal=1>ঠিক আছে</button>'}
-function checkRem(){let ch=0;const N=Date.now();S.rem.forEach(r=>{if(r.done||new Date(r.dt)>N)return;ch=1;alerts.push(r.title);
-try{if(window.Notification&&Notification.permission=='granted')new Notification(r.title)}catch(e){}try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}
-if(r.rep=='none')r.done=true;else{let d=new Date(r.dt);while(d<=N){if(r.rep=='daily')d.setDate(d.getDate()+1);else if(r.rep=='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}r.dt=iso(d)}});
-if(ch){save();showAl();if(tab=='rem'||(tab=='today'&&!edT))render()}}
-const setIt=(r,f,v)=>{const id=r.dataset.id,m=r.dataset.sc;if(m=='all')return setIn(S.routine,id,f,v);
-if(m=='from'){const x=S.routine.find(y=>y.id==id);if(!x)return;if(x.from==vD){x[f]=v;save();return}const y={...x,id:uid(),from:vD};y[f]=v;x.to=vD-1;S.routine.push(y);save();return 1}
-const o=S.once.find(x=>x.id==id);if(o)o[f]=v;else{S.ov[vD]=S.ov[vD]||{};S.ov[vD][id]={...S.ov[vD][id],[f]:v}}save()};
-const setIn=(arr,id,f,v)=>{const x=arr.find(y=>y.id==id);if(x){x[f]=v;save()}};
-let dg=null,noClk=0;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('nav button');if(!b)return;dg={b,x:e.clientX,on:0,id:e.pointerId,tm:setTimeout(()=>{if(dg&&dg.b==b){dg.on=1;b.classList.add('dr');try{b.setPointerCapture(dg.id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}}},350)}});
-document.addEventListener('pointermove',e=>{if(!dg)return;if(dg.on)dg.b.style.transform=`translateX(${e.clientX-dg.x}px) scale(1.15)`;else if(Math.abs(e.clientX-dg.x)>10){clearTimeout(dg.tm);dg=null}});
-const endDg=e=>{if(!dg)return;clearTimeout(dg.tm);const d=dg;dg=null;if(!d.on)return;noClk=1;setTimeout(()=>noClk=0,300);
-const k=d.b.dataset.tab,i=[...document.querySelectorAll('nav button')].filter(x=>x!=d.b&&(r=>r.left+r.width/2<e.clientX)(x.getBoundingClientRect())).length,a=ord().map(t=>t[0]).filter(x=>x!=k);a.splice(i,0,k);S.order=a;save();render()};
-document.addEventListener('pointerup',endDg);document.addEventListener('pointercancel',endDg);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('nav'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||noClk)return;const d=b.dataset;
-if(d.tab){tab=d.tab;armed='';render();return}
-if(d.clal){alerts=[];showAl();return}
-if(d.edt){edT=!edT;render();return}
-if(d.dn!==undefined){vo=d.dn==0?0:vo+ +d.dn;render();return}
-if(d.sc){sc=d.sc;render();return}
-if(d.rs){delete S.ov[vD][b.closest('[data-id]').dataset.id];save();render();return}
-if(d.nav!==undefined){const f=flc(Date.now());if(d.nav==0&&f)view={n:f.n,m:f.m};else{let n=view.n,m=view.m+ +d.nav;if(m<1){n--;m=12}if(m>12){n++;m=1}if(n>=0)view={n,m}}render();return}
-if(d.rd!==undefined){rday=d.rd=='a'?'a':+d.rd;render();return}
-if(d.dt!==undefined){const x=S.routine.find(y=>y.id==b.closest('[data-id]').dataset.id),i=d.dt;x.d=x.d.includes(i)?x.d.replace(i,''):[...x.d,i].sort().join('');save();render();return}
-if(d.add=='rt'){if(tab=='today'&&sc=='one')S.once.push({id:uid(),D:vD,t:'09:00',n:'নতুন কাজ'});else S.routine.push({id:uid(),t:'09:00',n:'নতুন কাজ',d:tab=='today'?String(new Date(vD*864e5).getUTCDay()):rday=='a'?'0123456':String(rday),...(tab=='today'&&sc=='from'?{from:vD}:{})});save();render();return}
-if(d.add=='rem'){const t=$('#rt').value.trim(),dt=$('#rd').value;if(t&&dt){S.rem.push({id:uid(),title:t,dt,rep:$('#rr').value,done:false});save();render()}return}
-if(d.add=='todo'){const t=$('#tt').value.trim();if(t){S.todo.unshift({id:uid(),t,done:false});save();render()}return}
-if(d.add=='note'){S.notes.unshift({id:uid(),title:'',body:''});save();render();return}
-if(d.del){if(d.del=='rt'){const r=b.closest('[data-id]'),id=r.dataset.id;if(r.dataset.sc=='one'){if(S.once.some(x=>x.id==id))S.once=S.once.filter(x=>x.id!=id);else(S.ov[vD]=S.ov[vD]||{})[id]={x:1}}else if(r.dataset.sc=='from'){const x=S.routine.find(y=>y.id==id);if(x){if(x.from==vD)S.routine=S.routine.filter(y=>y.id!=id);else x.to=vD-1}}else S.routine=S.routine.filter(x=>x.id!=id)}else{const k={rem:'rem',todo:'todo',note:'notes'}[d.del];S[k]=S[k].filter(x=>x.id!=d.id)}save();render();return}
-if(d.clr){S.todo=S.todo.filter(t=>!t.done);save();render();return}
-if(d.perm){try{Notification.requestPermission().then(render)}catch(e){}return}
-if(d.act){const a=d.act;if(a=='sync'){startSync(true);return}
-if(a=='gd'){GD.cid=($('#gid').value||'').trim();try{localStorage.setItem('flcgid',GD.cid)}catch(e){}if(!GD.cid)gdSay('আগে Client ID বসাও');else gdSync(true);return}
-if(a=='perm'){if(window.claude)claude.use('permissions').then(p=>p&&p.manage()).catch(()=>{});return}
-if(a=='copy'){const t=$('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}$('#msg').textContent='নকল হয়েছে (না হলে লেখাটি চেপে ধরে নকল করো)';return}
-if(a=='imp'){try{const o=JSON.parse($('#im').value);if(!o.v||!o.routine)throw 0;S=o;REF=S.ref||'bd';Object.keys(C).forEach(k=>delete C[k]);save();render()}catch(e){$('#msg').textContent='লেখাটি সঠিক ব্যাকআপ নয়'}return}
-if(armed!=a){armed=a;render();return}
-armed='';if(a=='ord')S.order=null;if(a=='sample')S.routine=mk(SAMPLE);if(a=='blank')S.routine=[];if(a=='wipe'){try{localStorage.removeItem(K)}catch(e){}load();view=null}save();render()}});
-document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.chk){S.chk[vD]={...(S.chk[vD]||{}),[t.dataset.chk]:t.checked};save();return}
-if(t.dataset.td){setIn(S.todo,t.dataset.td,'done',t.checked);render();return}
-if(t.dataset.tp){const r=t.closest('[data-id]'),q=k=>r.querySelector(`[data-tp=${k}]`).value;setIt(r,'t',String(+q('h')%12+(q('p')=='p'?12:0)).padStart(2,'0')+':'+q('m'));render();return}
-if(t.dataset.f){if(setIt(t.closest('[data-id]'),t.dataset.f,t.value))render();return}
-if(t.id=='ref'){S.ref=REF=t.value;Object.keys(C).forEach(k=>delete C[k]);view=null;save();render()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.nf)setIn(S.notes,t.closest('[data-nid]').dataset.nid,t.dataset.nf,t.value)});
-//GD
-const GD={tok:'',exp:0,fid:'',cid:''};let gdBusy=false,gdDirty=false,gstat='',gdNeed=false;
-try{GD.cid=localStorage.getItem('flcgid')||''}catch(e){}
-const gdFlag=()=>{try{return localStorage.getItem('flcg1')}catch(e){}};
-const gdSay=m=>{gstat=m;if(tab=='set')soft()};
-const gdCard=()=>`<div class=card><h2>Google Drive সিঙ্ক (Android ও iPhone)</h2><div class=mu>একই Google অ্যাকাউন্টে যুক্ত সব ডিভাইসে তথ্য মিলবে। তথ্য থাকে তোমার Drive-এর গোপন অ্যাপ-ফোল্ডারে। আগে Google OAuth Client ID বসাতে হবে।</div><input id=gid placeholder="Google OAuth Client ID" value="${esc(GD.cid)}"><button data-act="gd">যুক্ত হও</button><div class=mu style="margin-top:6px">${esc(gstat||'বন্ধ')}</div></div>`;
-const loadGsi=()=>new Promise((ok,no)=>{if(window.google&&google.accounts)return ok();const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.onload=ok;x.onerror=()=>no(new Error('Google লোড হয়নি'));document.head.appendChild(x)});
-async function gdAuth(){await loadGsi();return new Promise((res,rej)=>{google.accounts.oauth2.initTokenClient({client_id:GD.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.error)return rej(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('flcg1','1')}catch(e){}res()},error_callback:e=>rej(new Error((e&&e.type)||'auth'))}).requestAccessToken({prompt:''})})}
-const gf=async(u,o={})=>{const r=await fetch(u,{...o,headers:{Authorization:'Bearer '+GD.tok,...(o.headers||{})}});if(r.status==401){GD.tok='';throw new Error('401')}if(!r.ok)throw new Error('drive '+r.status);return r};
-async function gdSync(manual){if(gdBusy||!GD.cid)return;gdBusy=true;try{
-if(!GD.tok||Date.now()>GD.exp){if(!manual&&!gdFlag()){gdSay('বন্ধ');return}await gdAuth()}
-gdNeed=false;const U='https://www.googleapis.com/';
-if(!GD.fid){const j=await(await gf(U+"drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='flc-sync.json'")+"&fields=files(id)")).json();GD.fid=j.files&&j.files[0]?j.files[0].id:''}
-const rem=GD.fid?await(await gf(U+'drive/v3/files/'+GD.fid+'?alt=media')).json():null;let up=!rem||gdDirty,ch=0;
-for(const k in SECS){const lt=S.ts[k]||0,r=rem&&rem.s&&rem.s[k];if(r&&r.ts>lt)ch+=applyRemote(k,r);else if(!r||r.ts<lt){S.ts[k]=lt||Date.now();up=true}}
-if(ch){save2();soft()}
-if(up){const body=JSON.stringify({s:Object.fromEntries(Object.keys(SECS).map(k=>[k,{ts:S.ts[k],json:JSON.stringify(SECS[k]())}]))});
-if(GD.fid)await gf(U+'upload/drive/v3/files/'+GD.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
-else{const b='x'+Date.now(),m=JSON.stringify({name:'flc-sync.json',parents:['appDataFolder']});GD.fid=(await(await gf(U+'upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json\r\n\r\n'+m+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--'})).json()).id}}
-gdDirty=false;gdSay('চালু · শেষ সিঙ্ক '+new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',hour12:true}))}
-catch(e){gdNeed=true;gdSay('সংযোগ নেই ('+e.message+')'+(gdFlag()?' · পাতার যেকোনো জায়গায় ট্যাপ করলে আবার যুক্ত হবে':''))}finally{gdBusy=false}}
-setInterval(()=>{if(GD.cid&&gdFlag()){if(GD.tok&&Date.now()<GD.exp)gdSync();else gdNeed=true}},60000);
-addEventListener('pointerdown',()=>{if(gdNeed&&!gdBusy&&GD.cid&&gdFlag())gdSync(true)},{passive:true});
-setTimeout(()=>{if(GD.cid&&gdFlag())gdSync()},800);
-///GD
-addEventListener('visibilitychange',()=>{if(!document.hidden){startSync();if(GD.cid&&GD.tok)gdSync()}});addEventListener('online',()=>{startSync();if(GD.cid&&GD.tok)gdSync()});
-addEventListener('message',async e=>{const m=e.data;if(!m||m.flc!='save'||e.source!==$('#flcf').contentWindow)return;let ok=false;
-try{const d=window.claude&&await claude.use('downloads');if(d){try{await d.save({filename:m.filename,data:m.data});ok=true}catch(x){if(x&&x.code==='declined')ok=true}}}catch(x){}
-e.source.postMessage({flc:'saved',id:m.id,ok},'*')});
-load();S.ts=S.ts||{};S.ov=S.ov||{};S.once=S.once||[];snapH();tab=ord()[0][0];render();checkRem();startSync();setInterval(()=>{push();if(syncSt!='চালু')startSync();checkRem();if(tab=='today'&&!edT)render()},30000);
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f5132" />
+  <title>আমার ফসল বর্ষ (FLC)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-2: #eef4f0;
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --accent: #d97706;
+      --text: #1a2421;
+      --muted: #5c6b66;
+      --border: #d8e2dc;
+      --danger: #dc2626;
+      --shadow: 0 4px 14px rgba(15, 81, 50, 0.08);
+      --radius: 14px;
+    }
+    body.dark {
+      --bg: #0f1714;
+      --surface: #18231f;
+      --surface-2: #202f2a;
+      --primary: #22c55e;
+      --primary-light: #16a34a;
+      --accent: #f59e0b;
+      --text: #eef5f1;
+      --muted: #9eb0a9;
+      --border: #2a3d36;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 78px; transition: background 0.2s, color 0.2s; }
+    header {
+      background: linear-gradient(135deg, #0f5132, #198754);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    header .sub { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+    .sync-pill {
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .dot.ok { background: #4ade80; }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero-date {
+      background: linear-gradient(135deg, #0f5132 0%, #146c43 100%);
+      color: #fff;
+      border: none;
+    }
+    .hero-date .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+    .hero-date h2 { font-size: 1.55rem; margin-bottom: 4px; }
+    .hero-date p { font-size: 0.88rem; opacity: 0.92; }
+    .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; justify-content: space-between; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-google {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1.5px solid #cbd5e1;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .item.done span.txt { text-decoration: line-through; opacity: 0.6; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin-top: 10px; }
+    .cal-head { font-size: 0.75rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-day {
+      padding: 8px 2px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .cal-day small { display: block; font-size: 0.65rem; color: var(--muted); }
+    .cal-day.today { background: var(--primary); color: #fff; font-weight: 700; }
+    .cal-day.today small { color: #e2f5ea; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 30;
+    }
+    nav.bottom-nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.74rem; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; padding: 4px 8px; border-radius: 8px;
+    }
+    nav.bottom-nav button.active { color: var(--primary); font-weight: 700; background: var(--surface-2); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .info-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--primary);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🌙 আমার ফসল বর্ষ</h1>
+      <div class="sub" id="headerSub">Faez Lunisolar Calendar (FLC)</div>
+    </div>
+    <div class="sync-pill" onclick="switchTab('settings')" title="সিঙ্ক স্ট্যাটাস">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncBadgeText">লোকাল মোড</span>
+    </div>
+  </header>
 
-//PWA
-(function(){
-  let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    const btn = document.getElementById("pwa-install-btn");
-    if (btn) btn.hidden = false;
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    const btn = document.getElementById("pwa-install-btn");
-    if (btn) btn.hidden = true;
-  });
-  window.installFasalPwa = async function() {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try { await deferredPrompt.userChoice; } catch (e) {}
-    deferredPrompt = null;
-    const btn = document.getElementById("pwa-install-btn");
-    if (btn) btn.hidden = true;
-  };
-  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-})();
-///PWA
-</script></body></html>
+  <main>
+    <!-- আজ ট্যাব -->
+    <section id="tab-today" class="tab active">
+      <div class="card hero-date">
+        <span class="badge" id="flcLeapBadge">ফসল বর্ষ (FLC)</span>
+        <h2 id="flcTodayTitle">লোড হচ্ছে...</h2>
+        <p id="gregTodaySub"></p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>✅ আজকের করণীয়</span>
+          <span id="todoCount" style="font-size:0.8rem;color:var(--muted)">0টি</span>
+        </div>
+        <div class="row">
+          <input type="text" id="todoInput" placeholder="নতুন করণীয় লিখুন..." style="margin-bottom:0" />
+          <button class="btn" onclick="addTodo()">যোগ</button>
+        </div>
+        <div id="todoList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>⏰ দৈনিক রুটিন</span></div>
+        <div class="row">
+          <input type="time" id="routineTime" style="max-width:130px;margin-bottom:0" />
+          <input type="text" id="routineText" placeholder="কাজের বিবরণ..." style="margin-bottom:0" />
+          <button class="btn" onclick="addRoutine()">+</button>
+        </div>
+        <div id="routineList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ক্যালেন্ডার ট্যাব -->
+    <section id="tab-calendar" class="tab">
+      <div class="card">
+        <div class="section-title">
+          <button class="btn btn-sm btn-outline" onclick="changeFlcMonth(-1)">◀ পূর্ব</button>
+          <span id="calMonthTitle">মাস</span>
+          <button class="btn btn-sm btn-outline" onclick="changeFlcMonth(1)">পরবর্তী ▶</button>
+        </div>
+        <p id="calMonthNote" style="font-size:0.8rem;color:var(--muted);text-align:center;margin-bottom:6px"></p>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>📅 গ্রেগরিয়ান → ফসল বর্ষ রূপান্তর</span></div>
+        <div class="row">
+          <input type="date" id="convDateInput" style="margin-bottom:0" />
+          <button class="btn" onclick="convertDate()">দেখুন</button>
+        </div>
+        <p id="convResult" style="margin-top:10px;font-weight:600;color:var(--primary)"></p>
+      </div>
+    </section>
+
+    <!-- নোট ট্যাব -->
+    <section id="tab-notes" class="tab">
+      <div class="card">
+        <div class="section-title"><span>📝 ব্যক্তিগত নোট</span></div>
+        <input type="text" id="noteTitle" placeholder="নোটের শিরোনাম..." />
+        <textarea id="noteBody" rows="3" placeholder="বিস্তারিত লিখুন..."></textarea>
+        <button class="btn" style="width:100%" onclick="addNote()">নোট সংরক্ষণ করুন</button>
+      </div>
+      <div id="notesList"></div>
+    </section>
+
+    <!-- সেটিংস ট্যাব -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <div class="section-title"><span>☁️ ব্যক্তিগত Google Drive অটো সিঙ্ক</span></div>
+
+        <div class="info-box">
+          <strong>🔒 আপনার তথ্য সম্পূর্ণ ব্যক্তিগত:</strong><br/>
+          আপনি নিজের জিমেইল অ্যাকাউন্ট দিয়ে সাইন-ইন করলে আপনার সব করণীয়, রুটিন ও নোট <strong>শুধুমাত্র আপনার নিজের Google Drive</strong>-এর গোপন অ্যাপ ফোল্ডারে (<code>appDataFolder</code>) সংরক্ষিত হবে। লিংক পাওয়া অন্য কোনো ব্যবহারকারী বা অ্যাপ নির্মাতা আপনার তথ্য দেখতে পারবেন না।
+        </div>
+
+        <div id="signedOutBox">
+          <button class="btn btn-google" onclick="signInWithGoogle()">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            নিজের জিমেইল দিয়ে যুক্ত হও
+          </button>
+          <p id="clientMissingHint" style="font-size:0.78rem;color:var(--danger);margin-top:8px;display:none">
+            ⚠️ অ্যাপের কোডে এখনো Default Client ID বসানো হয়নি। নির্মাতা <code>DEFAULT_GDRIVE_CLIENT_ID</code> বসালেই এক ক্লিকে জিমেইল সাইন-ইন কাজ করবে।
+          </p>
+        </div>
+
+        <div id="signedInBox" style="display:none">
+          <div class="user-chip">
+            <div>
+              <div style="font-weight:700;font-size:0.92rem" id="userEmailDisplay">যুক্ত জিমেইল</div>
+              <div style="font-size:0.76rem;color:var(--muted)" id="lastSyncText">অটো সিঙ্ক সক্রিয়</div>
+            </div>
+            <span style="color:#16a34a;font-weight:700;font-size:0.8rem">● সংযুক্ত</span>
+          </div>
+          <div class="row">
+            <button class="btn btn-outline" style="flex:1" onclick="syncNow(true)">🔄 এখনই সিঙ্ক</button>
+            <button class="btn btn-danger" onclick="signOutGoogle()">সাইন আউট</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🎨 অ্যাপ সেটিংস ও ব্যাকআপ</span></div>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:10px" onclick="toggleDarkMode()">🌓 ডার্ক / লাইট মোড বদলান</button>
+        <div class="row">
+          <button class="btn btn-outline" style="flex:1" onclick="exportBackup()">⬇️ ব্যাকআপ ফাইল</button>
+          <button class="btn btn-outline" style="flex:1" onclick="document.getElementById('importFile').click()">⬆️ রিস্টোর</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" id="nav-today" onclick="switchTab('today')">🏠<span>আজ</span></button>
+    <button id="nav-calendar" onclick="switchTab('calendar')">📅<span>বর্ষপঞ্জি</span></button>
+    <button id="nav-notes" onclick="switchTab('notes')">📝<span>নোট</span></button>
+    <button id="nav-settings" onclick="switchTab('settings')">⚙️<span>সেটিং</span></button>
+  </nav>
+
+  <script>
+    const DEFAULT_GDRIVE_CLIENT_ID = "296808174659-btrnjgu6opcssq8cr54ouhk1rnh27h5t.apps.googleusercontent.com";
+
+    const FLC_MONTHS = [
+      "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি",
+      "রজব", "সাবান", "রমজান", "শাওয়াল",
+      "জিলকদ", "জিলহজ", "মহরম", "সফর"
+    ];
+    const LEAP_CYCLE_MOD = [0, 3, 6, 8, 11, 14, 17, 19]; // 19-year Metonic + year 33 rule
+    const EPOCH_MS = Date.UTC(2014, 0, 1); // 1 Jan 2014 (FLC Year 0, Rabiul Awal 1)
+    const SYNODIC_MONTH = 29.530588853;
+
+    function isFlcLeapYear(y) {
+      if (y === 33) return true;
+      const m = ((y % 19) + 19) % 19;
+      return LEAP_CYCLE_MOD.includes(m);
+    }
+
+    function getYearMonths(y) {
+      // অধিবাসের পরের বছরে দুটি চন্দ্রমাস একসাথে রবিউল আউয়াল হিসেবে গণ্য হয়
+      const prevLeap = y > 0 && isFlcLeapYear(y - 1);
+      return FLC_MONTHS.map((name, idx) => ({
+        name,
+        days: (idx === 0 && prevLeap) ? 59 : (idx % 2 === 0 ? 30 : 29),
+        isDouble: idx === 0 && prevLeap
+      }));
+    }
+
+    function gregorianToFlc(dateObj) {
+      const localMid = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      let diffDays = Math.floor((localMid - EPOCH_MS) / 86400000);
+      if (diffDays < 0) diffDays = 0;
+
+      // Exact anchor verification for Year 0 (1 Jan 2014 - 20 Jan 2015 = 385 days) & Year 1 (21 Jan 2015 - 10 Jan 2016 = 355 days)
+      let y = 0;
+      while (true) {
+        let yDays = (y === 0) ? 385 : (isFlcLeapYear(y) ? 384 : 355);
+        if (diffDays < yDays) break;
+        diffDays -= yDays;
+        y++;
+      }
+
+      const months = getYearMonths(y);
+      let mIdx = 0;
+      for (let i = 0; i < months.length; i++) {
+        let mLen = months[i].days;
+        if (y === 0 && i === 11) mLen = 30; // Year 0 total 385 days alignment
+        if (diffDays < mLen || i === 11) {
+          mIdx = i;
+          break;
+        }
+        diffDays -= mLen;
+      }
+      return {
+        year: y,
+        monthIndex: mIdx,
+        monthName: months[mIdx].name,
+        day: diffDays + 1,
+        isLeap: isFlcLeapYear(y),
+        isDoubleMonth: months[mIdx].isDouble
+      };
+    }
+
+    function toBnNum(n) {
+      return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    }
+
+    // State & Storage
+    let appData = JSON.parse(localStorage.getItem("flc_app_data") || "null") || {
+      todos: [],
+      routines: [],
+      notes: [],
+      updatedAt: Date.now(),
+      dark: false
+    };
+
+    let gdDirty = false;
+    let accessToken = localStorage.getItem("flc_gd_token") || "";
+    let userEmail = localStorage.getItem("flc_gd_email") || "";
+    let tokenClient = null;
+    let viewFlcYear = 0;
+    let viewFlcMonth = 0;
+
+    function saveData(markDirty = true) {
+      appData.updatedAt = Date.now();
+      localStorage.setItem("flc_app_data", JSON.stringify(appData));
+      renderAll();
+      if (markDirty) {
+        gdDirty = true;
+        if (accessToken) syncNow(false);
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll("nav.bottom-nav button").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+    }
+
+    function toggleDarkMode() {
+      appData.dark = !appData.dark;
+      document.body.classList.toggle("dark", appData.dark);
+      saveData(true);
+    }
+
+    // Todos, Routines, Notes
+    function addTodo() {
+      const inp = document.getElementById("todoInput");
+      if (!inp.value.trim()) return;
+      appData.todos.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = "";
+      saveData(true);
+    }
+    function toggleTodo(id) {
+      const t = appData.todos.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveData(true); }
+    }
+    function delTodo(id) {
+      appData.todos = appData.todos.filter(x => x.id !== id);
+      saveData(true);
+    }
+
+    function addRoutine() {
+      const time = document.getElementById("routineTime").value || "০৮:০০";
+      const txt = document.getElementById("routineText").value.trim();
+      if (!txt) return;
+      appData.routines.push({ id: Date.now(), time, text: txt });
+      appData.routines.sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById("routineText").value = "";
+      saveData(true);
+    }
+    function delRoutine(id) {
+      appData.routines = appData.routines.filter(x => x.id !== id);
+      saveData(true);
+    }
+
+    function addNote() {
+      const title = document.getElementById("noteTitle").value.trim() || "শিরোনামহীন নোট";
+      const body = document.getElementById("noteBody").value.trim();
+      if (!body) return;
+      const flc = gregorianToFlc(new Date());
+      const dateStr = `${toBnNum(flc.day)} ${flc.monthName}, ${toBnNum(flc.year)} ফসল বর্ষ`;
+      appData.notes.unshift({ id: Date.now(), title, body, dateStr });
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteBody").value = "";
+      saveData(true);
+    }
+    function delNote(id) {
+      appData.notes = appData.notes.filter(x => x.id !== id);
+      saveData(true);
+    }
+
+    // Calendar View
+    function changeFlcMonth(delta) {
+      viewFlcMonth += delta;
+      if (viewFlcMonth < 0) { viewFlcMonth = 11; viewFlcYear = Math.max(0, viewFlcYear - 1); }
+      if (viewFlcMonth > 11) { viewFlcMonth = 0; viewFlcYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const months = getYearMonths(viewFlcYear);
+      const m = months[viewFlcMonth];
+      const todayFlc = gregorianToFlc(new Date());
+      document.getElementById("calMonthTitle").textContent = `${m.name} · ${toBnNum(viewFlcYear)} ফসল বর্ষ`;
+      document.getElementById("calMonthNote").textContent =
+        (isFlcLeapYear(viewFlcYear) ? "অধিবাসের বছর · " : "") +
+        (m.isDouble ? "যুগ্ম চন্দ্রমাস (৫৯ দিন)" : `মোট ${toBnNum(m.days)} দিন`);
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+      for (let d = 1; d <= m.days; d++) {
+        const cell = document.createElement("div");
+        const isToday = (viewFlcYear === todayFlc.year && viewFlcMonth === todayFlc.monthIndex && d === todayFlc.day);
+        cell.className = "cal-day" + (isToday ? " today" : "");
+        cell.innerHTML = `${toBnNum(d)}<small>${isToday ? "আজ" : ""}</small>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function convertDate() {
+      const val = document.getElementById("convDateInput").value;
+      if (!val) return;
+      const [yy, mm, dd] = val.split("-").map(Number);
+      const flc = gregorianToFlc(new Date(yy, mm - 1, dd));
+      document.getElementById("convResult").textContent =
+        `🌙 ${toBnNum(flc.day)} ${flc.monthName}, ${toBnNum(flc.year)} ফসল বর্ষ` +
+        (flc.isLeap ? " (অধিবাসের বছর)" : "");
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("dark", !!appData.dark);
+      const now = new Date();
+      const flc = gregorianToFlc(now);
+      document.getElementById("flcTodayTitle").textContent =
+        `${toBnNum(flc.day)} ${flc.monthName}, ${toBnNum(flc.year)} ফসল বর্ষ`;
+      document.getElementById("flcLeapBadge").textContent =
+        flc.isLeap ? "🌙 ফসল বর্ষ (FLC) · অধিবাসের বছর" : "🌙 ফসল বর্ষ (FLC)";
+      document.getElementById("gregTodaySub").textContent =
+        now.toLocaleDateString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+      // Todos
+      document.getElementById("todoCount").textContent = `${toBnNum(appData.todos.length)}টি`;
+      document.getElementById("todoList").innerHTML = appData.todos.map(t => `
+        <div class="item ${t.done ? "done" : ""}">
+          <span class="txt" onclick="toggleTodo(${t.id})" style="cursor:pointer;flex:1">${t.done ? "☑️" : "⬜"} ${t.text}</span>
+          <button class="btn btn-sm btn-danger" onclick="delTodo(${t.id})">✕</button>
+        </div>
+      `).join("") || `<p style="font-size:0.84rem;color:var(--muted)">কোনো করণীয় যোগ করা হয়নি।</p>`;
+
+      // Routines
+      document.getElementById("routineList").innerHTML = appData.routines.map(r => `
+        <div class="item">
+          <span><strong>${r.time}</strong> — ${r.text}</span>
+          <button class="btn btn-sm btn-danger" onclick="delRoutine(${r.id})">✕</button>
+        </div>
+      `).join("") || `<p style="font-size:0.84rem;color:var(--muted)">দৈনিক রুটিন খালি আছে।</p>`;
+
+      // Notes
+      document.getElementById("notesList").innerHTML = appData.notes.map(n => `
+        <div class="card">
+          <div class="section-title">
+            <span>${n.title}</span>
+            <button class="btn btn-sm btn-danger" onclick="delNote(${n.id})">মুছুন</button>
+          </div>
+          <p style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">${n.dateStr}</p>
+          <p style="font-size:0.9rem;white-space:pre-wrap">${n.body}</p>
+        </div>
+      `).join("");
+
+      renderCalendar();
+      updateAuthUI();
+    }
+
+    // Google Drive Personal Sync
+    function isClientIdConfigured() {
+      return DEFAULT_GDRIVE_CLIENT_ID &&
+             !DEFAULT_GDRIVE_CLIENT_ID.startsWith("PASTE_YOUR_") &&
+             DEFAULT_GDRIVE_CLIENT_ID.includes(".apps.googleusercontent.com");
+    }
+
+    function updateAuthUI() {
+      const signedIn = !!accessToken;
+      document.getElementById("signedOutBox").style.display = signedIn ? "none" : "block";
+      document.getElementById("signedInBox").style.display = signedIn ? "block" : "none";
+      document.getElementById("clientMissingHint").style.display = isClientIdConfigured() ? "none" : "block";
+
+      const dot = document.getElementById("syncDot");
+      const badge = document.getElementById("syncBadgeText");
+      if (signedIn) {
+        dot.classList.add("ok");
+        badge.textContent = userEmail ? userEmail.split("@")[0] : "সিঙ্ক চালু";
+        document.getElementById("userEmailDisplay").textContent = userEmail || "Google অ্যাকাউন্ট যুক্ত";
+      } else {
+        dot.classList.remove("ok");
+        badge.textContent = "লোকাল মোড";
+      }
+    }
+
+    function signInWithGoogle() {
+      if (!isClientIdConfigured()) {
+        alert("অ্যাপের কোডে এখনো Google OAuth Client ID বসানো হয়নি।");
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        alert("Google সাইন-ইন সার্ভিস লোড হচ্ছে, ইন্টারনেট সংযোগ দেখে কয়েক সেকেন্ড পর আবার চেষ্টা করুন।");
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: DEFAULT_GDRIVE_CLIENT_ID.trim(),
+        scope: "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email",
+        callback: async (resp) => {
+          if (resp.error) {
+            alert("সাইন-ইন সম্পন্ন হয়নি: " + resp.error);
+            return;
+          }
+          accessToken = resp.access_token;
+          localStorage.setItem("flc_gd_token", accessToken);
+          await fetchUserEmail();
+          updateAuthUI();
+          await syncNow(true);
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    }
+
+    async function fetchUserEmail() {
+      try {
+        const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: "Bearer " + accessToken }
+        });
+        if (res.ok) {
+          const info = await res.json();
+          if (info.email) {
+            userEmail = info.email;
+            localStorage.setItem("flc_gd_email", userEmail);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function signOutGoogle() {
+      if (accessToken && window.google?.accounts?.oauth2) {
+        google.accounts.oauth2.revoke(accessToken, () => {});
+      }
+      accessToken = "";
+      userEmail = "";
+      localStorage.removeItem("flc_gd_token");
+      localStorage.removeItem("flc_gd_email");
+      updateAuthUI();
+    }
+
+    async function syncNow(forcePull = false) {
+      if (!accessToken) return;
+      const statusEl = document.getElementById("lastSyncText");
+      statusEl.textContent = "সিঙ্ক হচ্ছে...";
+      try {
+        const listRes = await fetch(
+          "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D'flc-sync.json'&fields=files(id,modifiedTime)",
+          { headers: { Authorization: "Bearer " + accessToken } }
+        );
+        if (listRes.status === 401) {
+          signOutGoogle();
+          return;
+        }
+        const listData = await listRes.json();
+        const existingFile = (listData.files && listData.files[0]) || null;
+
+        if (existingFile) {
+          const fileRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${existingFile.id}?alt=media`,
+            { headers: { Authorization: "Bearer " + accessToken } }
+          );
+          const remoteData = await fileRes.json();
+          if (remoteData && remoteData.updatedAt > appData.updatedAt && !gdDirty) {
+            appData = remoteData;
+            localStorage.setItem("flc_app_data", JSON.stringify(appData));
+            renderAll();
+          }
+        }
+
+        const metadata = { name: "flc-sync.json", parents: existingFile ? undefined : ["appDataFolder"] };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+        form.append("file", new Blob([JSON.stringify(appData)], { type: "application/json" }));
+
+        const uploadUrl = existingFile
+          ? `https://www.googleapis.com/upload/drive/v3/files/${existingFile.id}?uploadType=multipart`
+          : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+
+        const upRes = await fetch(uploadUrl, {
+          method: existingFile ? "PATCH" : "POST",
+          headers: { Authorization: "Bearer " + accessToken },
+          body: form
+        });
+
+        if (upRes.ok) {
+          gdDirty = false;
+          const nowStr = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+          statusEl.textContent = `অটো সিঙ্ক চালু · শেষ সিঙ্ক ${nowStr}`;
+        }
+      } catch (err) {
+        statusEl.textContent = "অফলাইন (অনলাইনে এলে অটো সিঙ্ক হবে)";
+      }
+    }
+
+    // Auto sync triggers
+    setInterval(() => { if (accessToken && gdDirty) syncNow(false); }, 45000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && accessToken) syncNow(false);
+    });
+    window.addEventListener("online", () => {
+      if (accessToken) syncNow(false);
+    });
+
+    // Local Backup / Restore
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "amar-fasal-barsha-backup.json";
+      a.click();
+    }
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.todos)) {
+            appData = parsed;
+            saveData(true);
+            alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+          }
+        } catch (err) { alert("সঠিক ব্যাকআপ ফাইল নয়।"); }
+      };
+      reader.readAsText(file);
+    }
+
+    // Init
+    (function init() {
+      const todayFlc = gregorianToFlc(new Date());
+      viewFlcYear = todayFlc.year;
+      viewFlcMonth = todayFlc.monthIndex;
+      renderAll();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
