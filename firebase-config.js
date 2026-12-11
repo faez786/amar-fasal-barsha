@@ -1,6 +1,6 @@
 // Firebase console থেকে পাওয়া { ... } অংশটি নিচের null-এর জায়গায় বসান
 window.FBCFG = {
-  apiKey: "AIzaSyDNw--b2zKWhk9IK7141Rxbw2oF-9h9cXw",
+  apiKey: "AIzaSyDNw--b2zKwhk9IK7l41Rxbw2oF-9h9cKw" ,
   authDomain: "fasalborsho.firebaseapp.com",
   projectId: "fasalborsho",
   storageBucket: "fasalborsho.firebasestorage.app",
