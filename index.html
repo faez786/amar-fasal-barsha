@@ -251,15 +251,7 @@ for(const k in SECS){const lt=S.ts[k]||0,r=rem&&rem.s&&rem.s[k];if(r&&r.ts>lt)ch
 if(ch){save2();soft()}
 if(up){const body=JSON.stringify({s:Object.fromEntries(Object.keys(SECS).map(k=>[k,{ts:S.ts[k],json:JSON.stringify(SECS[k]())}]))});
 if(GD.fid)await gf(U+'upload/drive/v3/files/'+GD.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
-else{const b='x'+Date.now(),m=JSON.stringify({name:'flc-sync.json',parents:['appDataFolder']});GD.fid=(await(await gf(U+'upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'
-Content-Type: application/json
-
-'+m+'
---'+b+'
-Content-Type: application/json
-
-'+body+'
---'+b+'--'})).json()).id}}
+else{const b='x'+Date.now(),m=JSON.stringify({name:'flc-sync.json',parents:['appDataFolder']}),mp='--'+b+'\r\nContent-Type: application/json\r\n\r\n'+m+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';GD.fid=(await(await gf(U+'upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp})).json()).id}}
 gdDirty=false;gdSay('চালু · শেষ সিঙ্ক '+new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',hour12:true}))}
 catch(e){gdNeed=true;gdSay('অটো-সিঙ্ক অপেক্ষমাণ ('+e.message+') · পাতায় ট্যাপ করলে যুক্ত হবে')}
 finally{gdBusy=false}
